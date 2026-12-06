@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { ArrowLeft, Wallet, PlusCircle, Loader2, Users, TrendingUp, TrendingDown, Search } from 'lucide-react'
+import { ArrowLeft, Wallet, PlusCircle, Loader2, Users, TrendingUp, TrendingDown, Search, Pencil, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
 import { useWargaList } from '@/hooks/useWarga'
 import { useAddManualIuran } from '@/hooks/useIuran'
 import { useCashflowList, useCashflowSummary } from '@/hooks/useCashflow'
+import { EditCashflowModal, DeleteCashflowModal } from '@/components/CashflowEditDeleteModals'
+import type { Cashflow } from '@/types/database.types'
 import { formatRupiahInput, parseRupiahInput } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -31,6 +33,8 @@ export default function KelolaKas() {
   const [monthIndex, setMonthIndex] = useState<number>(now.getMonth())
   const [year, setYear] = useState<number>(now.getFullYear())
   const [nominal, setNominal] = useState<string>('')
+  const [editTarget, setEditTarget] = useState<Cashflow | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<Cashflow | null>(null)
 
   const { data: wargaList = [], isLoading: loadingWarga } = useWargaList({ statusWarga: 'aktif' })
   const addManualIuran = useAddManualIuran()
@@ -296,6 +300,7 @@ export default function KelolaKas() {
                 <TableHead className="text-slate-500 text-xs">Tipe</TableHead>
                 <TableHead className="text-slate-500 text-xs">Tanggal</TableHead>
                 <TableHead className="text-slate-500 text-xs text-right">Nominal</TableHead>
+                <TableHead className="text-slate-500 text-xs text-right w-24">Aksi</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -306,16 +311,17 @@ export default function KelolaKas() {
                     <TableCell><Skeleton className="h-4 w-16 bg-slate-100" /></TableCell>
                     <TableCell><Skeleton className="h-4 w-20 bg-slate-100" /></TableCell>
                     <TableCell className="text-right"><Skeleton className="h-4 w-20 ml-auto bg-slate-100" /></TableCell>
+                    <TableCell />
                   </TableRow>
                 ))
               ) : cashflowList.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center py-12 text-slate-400 text-sm">
+                  <TableCell colSpan={5} className="text-center py-12 text-slate-400 text-sm">
                     Belum ada transaksi kas
                   </TableCell>
                 </TableRow>
               ) : (
-                cashflowList.slice(0, 10).map((item) => (
+                cashflowList.slice(0, 20).map((item) => (
                   <TableRow key={item.id} className="border-slate-100 hover:bg-slate-50">
                     <TableCell className="text-slate-800 text-sm">{item.keterangan}</TableCell>
                     <TableCell>
@@ -341,6 +347,26 @@ export default function KelolaKas() {
                     >
                       {item.tipe === 'masuk' ? '+' : '−'} Rp {Number(item.nominal).toLocaleString('id-ID')}
                     </TableCell>
+                    <TableCell className="text-right">
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => setEditTarget(item)}
+                          className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                          title="Edit transaksi"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(item)}
+                          className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+                          title="Hapus transaksi"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </TableCell>
                   </TableRow>
                 ))
               )}
@@ -348,6 +374,9 @@ export default function KelolaKas() {
           </Table>
         </div>
       </div>
+
+      <EditCashflowModal item={editTarget} onClose={() => setEditTarget(null)} />
+      <DeleteCashflowModal item={deleteTarget} onClose={() => setDeleteTarget(null)} />
     </div>
   )
 }

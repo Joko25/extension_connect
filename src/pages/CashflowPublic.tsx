@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
   Wallet, TrendingUp, TrendingDown, ArrowLeft, PlusCircle,
-  FileSpreadsheet, Loader2, ArrowUpRight, ArrowDownRight
+  FileSpreadsheet, Loader2, ArrowUpRight, ArrowDownRight, Pencil, Trash2
 } from 'lucide-react'
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, CartesianGrid
@@ -17,7 +17,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/hooks/useToast'
 import { Link } from 'react-router-dom'
-import type { TipeCashflow } from '@/types/database.types'
+import type { Cashflow, TipeCashflow } from '@/types/database.types'
+import { EditCashflowModal, DeleteCashflowModal } from '@/components/CashflowEditDeleteModals'
 
 function CreateCashflowModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { profile } = useAuth()
@@ -161,6 +162,8 @@ function CreateCashflowModal({ open, onClose }: { open: boolean; onClose: () => 
 export default function CashflowPublic() {
   const { profile } = useAuth()
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [editTarget, setEditTarget] = useState<Cashflow | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<Cashflow | null>(null)
 
   const canManage = hasRole(profile?.role, ['bendahara', 'ketua_rt'])
 
@@ -308,6 +311,7 @@ export default function CashflowPublic() {
                   <TableHead className="text-slate-500 text-xs">Tipe</TableHead>
                   <TableHead className="text-slate-500 text-xs">Keterangan</TableHead>
                   <TableHead className="text-slate-500 text-xs text-right">Nominal</TableHead>
+                  {canManage && <TableHead className="text-slate-500 text-xs text-right w-24">Aksi</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -318,11 +322,12 @@ export default function CashflowPublic() {
                       <TableCell><Skeleton className="h-5 w-20 rounded-full bg-slate-100" /></TableCell>
                       <TableCell><Skeleton className="h-4 w-48 bg-slate-100" /></TableCell>
                       <TableCell className="text-right"><Skeleton className="h-4 w-24 ml-auto bg-slate-100" /></TableCell>
+                      {canManage && <TableCell />}
                     </TableRow>
                   ))
                 ) : transactions.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center py-12 text-slate-400 text-sm">
+                    <TableCell colSpan={canManage ? 5 : 4} className="text-center py-12 text-slate-400 text-sm">
                       Belum ada catatan transaksi cashflow
                     </TableCell>
                   </TableRow>
@@ -355,6 +360,28 @@ export default function CashflowPublic() {
                         }`}>
                           {isMasuk ? '+' : '-'} Rp {Number(tx.nominal).toLocaleString('id-ID')}
                         </TableCell>
+                        {canManage && (
+                          <TableCell className="text-right">
+                            <div className="inline-flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => setEditTarget(tx)}
+                                className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                                title="Edit transaksi"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteTarget(tx)}
+                                className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+                                title="Hapus transaksi"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </TableCell>
+                        )}
                       </TableRow>
                     )
                   })
@@ -369,6 +396,8 @@ export default function CashflowPublic() {
         open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
       />
+      <EditCashflowModal item={editTarget} onClose={() => setEditTarget(null)} />
+      <DeleteCashflowModal item={deleteTarget} onClose={() => setDeleteTarget(null)} />
     </div>
   )
 }

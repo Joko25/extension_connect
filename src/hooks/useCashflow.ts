@@ -156,3 +156,52 @@ export function useCreateCashflow() {
     },
   })
 }
+
+export interface UpdateCashflowPayload {
+  id: string
+  tipe: TipeCashflow
+  nominal: number
+  keterangan: string
+  tanggal: string
+}
+
+/**
+ * Edit transaksi kas (Bendahara / Ketua RT)
+ */
+export function useUpdateCashflow() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (payload: UpdateCashflowPayload) => {
+      const { error } = await supabase
+        .from('cashflows')
+        .update({
+          tipe: payload.tipe,
+          nominal: payload.nominal,
+          keterangan: payload.keterangan,
+          tanggal: payload.tanggal,
+        })
+        .eq('id', payload.id)
+
+      if (error) throw new Error(error.message)
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: cashflowKeys.all })
+    },
+  })
+}
+
+/**
+ * Hapus transaksi kas (Bendahara / Ketua RT)
+ */
+export function useDeleteCashflow() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('cashflows').delete().eq('id', id)
+      if (error) throw new Error(error.message)
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: cashflowKeys.all })
+    },
+  })
+}
