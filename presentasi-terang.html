@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Terang — Presentasi Produk Pengelolaan RT/RW & Perumahan</title>
+  <title>Terang — Presentasi Singkat Produk</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -15,7 +15,6 @@
       --bg-dark: #0B1120;
       --bg-slide: #FFFFFF;
       --surface: #F8FAFC;
-      --surface-2: #F1F5F9;
       --border: #E2E8F0;
       --text: #0F172A;
       --text-muted: #475569;
@@ -35,11 +34,7 @@
       --shadow-lg: 0 25px 60px -15px rgba(15, 23, 42, 0.28);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       width: 100%;
@@ -51,7 +46,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ─── Stage & Responsive 16:9 Viewport ─── */
     .deck-viewport {
       position: relative;
       width: 100vw;
@@ -79,14 +73,14 @@
       inset: 0;
       width: 1280px;
       height: 720px;
-      padding: 52px 64px;
+      padding: 48px 60px;
       display: flex;
       flex-direction: column;
       background: var(--bg-slide);
       opacity: 0;
       pointer-events: none;
-      transform: translateX(30px) scale(0.99);
-      transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateX(28px) scale(0.99);
+      transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
       overflow: hidden;
     }
 
@@ -99,10 +93,9 @@
 
     .slide.prev-exit {
       opacity: 0;
-      transform: translateX(-30px) scale(0.99);
+      transform: translateX(-28px) scale(0.99);
     }
 
-    /* ─── Dark / Gradient Hero Slides ─── */
     .slide-hero {
       background: var(--gradient-dark);
       color: #FFFFFF;
@@ -130,12 +123,11 @@
       pointer-events: none;
     }
 
-    /* ─── Common Header & Footer per Slide ─── */
     .slide-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 24px;
+      margin-bottom: 18px;
       position: relative;
       z-index: 2;
     }
@@ -144,13 +136,13 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--primary);
       background: var(--blue-bg);
-      padding: 6px 14px;
+      padding: 5px 14px;
       border-radius: 999px;
       border: 1px solid #DBEAFE;
     }
@@ -162,45 +154,36 @@
     }
 
     .brand-mini {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
       font-weight: 700;
-      font-size: 15px;
-      color: var(--text-muted);
+      font-size: 14px;
+      color: var(--text-soft);
     }
 
-    .slide-hero .brand-mini {
-      color: rgba(255, 255, 255, 0.85);
-    }
+    .slide-hero .brand-mini { color: rgba(255, 255, 255, 0.78); }
 
     .slide-title {
-      font-size: 38px;
+      font-size: 36px;
       font-weight: 800;
       line-height: 1.18;
       letter-spacing: -0.025em;
       color: var(--text);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       position: relative;
       z-index: 2;
     }
 
-    .slide-hero .slide-title {
-      color: #FFFFFF;
-    }
+    .slide-hero .slide-title { color: #FFFFFF; }
 
     .slide-subtitle {
-      font-size: 18px;
-      line-height: 1.5;
+      font-size: 16.5px;
+      line-height: 1.48;
       color: var(--text-muted);
-      max-width: 820px;
+      max-width: 840px;
       position: relative;
       z-index: 2;
     }
 
-    .slide-hero .slide-subtitle {
-      color: #CBD5E1;
-    }
+    .slide-hero .slide-subtitle { color: #CBD5E1; }
 
     .slide-body {
       flex: 1;
@@ -209,17 +192,17 @@
       justify-content: center;
       position: relative;
       z-index: 2;
-      margin-top: 18px;
+      margin-top: 16px;
     }
 
     .slide-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-top: 16px;
+      padding-top: 14px;
       margin-top: auto;
       border-top: 1px solid var(--border);
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text-soft);
       position: relative;
       z-index: 2;
@@ -230,39 +213,16 @@
       color: rgba(255, 255, 255, 0.55);
     }
 
-    /* ─── Layout Utilities ─── */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 28px;
-      align-items: stretch;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .grid-2-wide { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 36px; align-items: center; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 
-    .grid-2-wide {
-      display: grid;
-      grid-template-columns: 1.08fr 0.92fr;
-      gap: 36px;
-      align-items: center;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 22px;
-    }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 18px;
-    }
-
-    /* ─── Cards & Badges ─── */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 24px;
+      padding: 20px 22px;
       box-shadow: var(--shadow-sm);
     }
 
@@ -270,42 +230,17 @@
       background: #FFFFFF;
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 24px;
+      padding: 20px 22px;
       box-shadow: var(--shadow-md);
     }
-
-    .card-accent {
-      background: var(--gradient);
-      color: #FFFFFF;
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 16px 32px -12px rgba(37, 99, 235, 0.45);
-    }
-
-    .icon-box {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 14px;
-      flex-shrink: 0;
-    }
-
-    .icon-blue { background: var(--blue-bg); color: var(--primary); }
-    .icon-emerald { background: var(--emerald-bg); color: var(--emerald); }
-    .icon-amber { background: var(--amber-bg); color: var(--amber); }
-    .icon-rose { background: var(--rose-bg); color: var(--rose); }
-    .icon-indigo { background: var(--indigo-bg); color: var(--accent); }
 
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 3px 10px;
       border-radius: 999px;
       white-space: nowrap;
     }
@@ -313,140 +248,131 @@
     .badge-amber { background: #FEF3C7; color: #B45309; }
     .badge-rose { background: #FFE4E6; color: #BE123C; }
     .badge-blue { background: #DBEAFE; color: #1D4ED8; }
+    .badge-indigo { background: #E0E7FF; color: #3730A3; }
+    .badge-sky { background: #E0F2FE; color: #0369A1; }
     .badge-slate { background: #E2E8F0; color: #334155; }
 
-    .card h3 {
+    .icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      flex-shrink: 0;
       font-size: 18px;
-      font-weight: 700;
+    }
+    .icon-blue { background: var(--blue-bg); color: var(--primary); }
+    .icon-emerald { background: var(--emerald-bg); color: var(--emerald); }
+    .icon-amber { background: var(--amber-bg); color: var(--amber); }
+    .icon-rose { background: var(--rose-bg); color: var(--rose); }
+    .icon-indigo { background: var(--indigo-bg); color: var(--accent); }
+
+    .card h3, .card-white h3 {
+      font-size: 17px;
+      font-weight: 800;
       color: var(--text);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
-    .card p {
-      font-size: 14.5px;
-      line-height: 1.55;
-      color: var(--text-muted);
-    }
-
-    .check-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .check-list li {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      font-size: 16px;
+    .card p, .card-white p {
+      font-size: 13.5px;
       line-height: 1.5;
       color: var(--text-muted);
     }
 
-    .check-list li strong {
-      color: var(--text);
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .check-dot {
-      width: 24px;
-      height: 24px;
+    .bullet-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    .bullet-list li strong { color: var(--text); }
+
+    .dot {
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
-      background: var(--blue-bg);
-      color: var(--primary);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
-      margin-top: 2px;
-      font-size: 13px;
+      font-size: 11px;
       font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
     }
+    .dot-rose { background: #FFE4E6; color: #BE123C; }
+    .dot-emerald { background: #D1FAE5; color: #047857; }
+    .dot-blue { background: #DBEAFE; color: #1D4ED8; }
 
-    /* ─── UI Mockup Components ─── */
-    .mockup-window {
+    /* Role Cards (Compact & Actionable) */
+    .role-card {
       background: #FFFFFF;
-      border: 1px solid #CBD5E1;
-      border-radius: 16px;
-      box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.16);
-      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 17px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .mockup-topbar {
-      background: #F8FAFC;
-      border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
+    .role-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
 
-    .mockup-dots {
-      display: flex;
-      gap: 6px;
-    }
-
-    .mockup-dots span {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #CBD5E1;
-    }
-    .mockup-dots span:nth-child(1) { background: #F87171; }
-    .mockup-dots span:nth-child(2) { background: #FBBF24; }
-    .mockup-dots span:nth-child(3) { background: #34D399; }
-
-    .mockup-url {
-      font-size: 11.5px;
-      color: var(--text-soft);
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      padding: 3px 12px;
-      border-radius: 6px;
-      font-weight: 500;
-    }
-
-    .mockup-content {
-      padding: 18px 20px;
-    }
-
-    .mini-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-
-    .mini-table th {
-      text-align: left;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-soft);
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-    }
-
-    .mini-table td {
-      padding: 10px;
-      border-bottom: 1px solid #F1F5F9;
+    .role-name {
+      font-size: 15.5px;
+      font-weight: 800;
       color: var(--text);
-      font-weight: 500;
     }
 
-    .mini-table tr:last-child td {
-      border-bottom: none;
+    .role-perms {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
     }
 
-    /* ─── Bar Chart Mockup ─── */
+    .role-perms li {
+      font-size: 12.5px;
+      line-height: 1.38;
+      color: var(--text-muted);
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .role-perms li::before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    /* Chart Mockup */
     .chart-box {
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
-      height: 150px;
-      padding: 16px 12px 6px;
+      height: 118px;
+      padding: 12px 10px 4px;
       border-bottom: 1px solid var(--border);
-      gap: 12px;
+      gap: 10px;
     }
 
     .chart-group {
@@ -456,85 +382,30 @@
       align-items: center;
       height: 100%;
       justify-content: flex-end;
-      gap: 6px;
-    }
-
-    .chart-bars {
-      display: flex;
-      align-items: flex-end;
       gap: 5px;
-      height: 112px;
     }
 
-    .bar {
-      width: 16px;
-      border-radius: 5px 5px 0 0;
-    }
-
+    .chart-bars { display: flex; align-items: flex-end; gap: 4px; height: 86px; }
+    .bar { width: 14px; border-radius: 4px 4px 0 0; }
     .bar-in { background: linear-gradient(180deg, #34D399 0%, #059669 100%); }
     .bar-out { background: linear-gradient(180deg, #FB7185 0%, #E11D48 100%); }
-
-    .chart-label {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-soft);
-    }
-
-    /* ─── Steps Flow ─── */
-    .step-card {
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px 20px;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .chart-label { font-size: 10.5px; font-weight: 600; color: var(--text-soft); }
 
     .step-num {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
       background: var(--gradient);
       color: #FFFFFF;
       font-weight: 800;
-      font-size: 15px;
+      font-size: 14px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      margin-bottom: 10px;
     }
 
-    /* ─── Role Matrix ─── */
-    .role-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .role-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .role-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .role-desc {
-      font-size: 13.5px;
-      line-height: 1.5;
-      color: var(--text-muted);
-    }
-
-    /* ─── Bottom Navigation Bar ─── */
+    /* Controls Bar */
     .controls-bar {
       position: fixed;
       bottom: 14px;
@@ -543,7 +414,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(15, 23, 42, 0.9);
       backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.14);
       padding: 8px 14px;
@@ -572,26 +443,14 @@
       transition: background 0.18s, color 0.18s;
     }
 
-    .ctrl-btn:hover {
-      background: rgba(255, 255, 255, 0.12);
-      color: #FFFFFF;
-    }
-
-    .ctrl-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    .ctrl-divider {
-      width: 1px;
-      height: 18px;
-      background: rgba(255, 255, 255, 0.16);
-    }
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.12); color: #FFFFFF; }
+    .ctrl-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .ctrl-divider { width: 1px; height: 18px; background: rgba(255, 255, 255, 0.16); }
 
     .slide-counter {
       font-size: 13px;
       font-weight: 700;
-      min-width: 58px;
+      min-width: 52px;
       text-align: center;
       color: #FFFFFF;
       font-variant-numeric: tabular-nums;
@@ -613,7 +472,7 @@
       transition: width 0.3s ease;
     }
 
-    /* ─── Overview Grid Modal ─── */
+    /* Overview Modal */
     .overview-overlay {
       position: fixed;
       inset: 0;
@@ -625,10 +484,7 @@
       padding: 28px 40px;
       overflow-y: auto;
     }
-
-    .overview-overlay.open {
-      display: flex;
-    }
+    .overview-overlay.open { display: flex; }
 
     .overview-header {
       display: flex;
@@ -641,7 +497,7 @@
     .overview-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 20px;
+      gap: 18px;
     }
 
     .overview-item {
@@ -654,36 +510,13 @@
       transition: border-color 0.2s, transform 0.2s;
       text-align: left;
     }
+    .overview-item:hover { border-color: #60A5FA; transform: translateY(-2px); }
+    .overview-item.current { border-color: #3B82F6; background: #172554; }
+    .overview-num { font-size: 12px; font-weight: 700; color: #60A5FA; margin-bottom: 6px; }
+    .overview-title { font-size: 15px; font-weight: 700; line-height: 1.35; }
 
-    .overview-item:hover {
-      border-color: #60A5FA;
-      transform: translateY(-2px);
-    }
-
-    .overview-item.current {
-      border-color: #3B82F6;
-      background: #172554;
-    }
-
-    .overview-num {
-      font-size: 12px;
-      font-weight: 700;
-      color: #60A5FA;
-      margin-bottom: 6px;
-    }
-
-    .overview-title {
-      font-size: 15px;
-      font-weight: 700;
-      line-height: 1.35;
-    }
-
-    /* ─── Print / Export PDF Styles ─── */
-    @page {
-      size: 1280px 720px;
-      margin: 0;
-    }
-
+    /* Print / PDF */
+    @page { size: 1280px 720px; margin: 0; }
     @media print {
       html, body {
         width: 1280px;
@@ -693,30 +526,9 @@
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-
-      .controls-bar,
-      .progress-track,
-      .overview-overlay {
-        display: none !important;
-      }
-
-      .deck-viewport {
-        display: block;
-        width: 1280px;
-        height: auto;
-        padding: 0;
-        background: none;
-      }
-
-      .slide-frame {
-        width: 1280px;
-        height: auto;
-        transform: none !important;
-        box-shadow: none;
-        border-radius: 0;
-        overflow: visible;
-      }
-
+      .controls-bar, .progress-track, .overview-overlay { display: none !important; }
+      .deck-viewport { display: block; width: 1280px; height: auto; padding: 0; background: none; }
+      .slide-frame { width: 1280px; height: auto; transform: none !important; box-shadow: none; border-radius: 0; overflow: visible; }
       .slide {
         position: relative !important;
         opacity: 1 !important;
@@ -727,20 +539,14 @@
         page-break-after: always;
         break-after: page;
       }
-
-      .slide:last-child {
-        page-break-after: auto;
-        break-after: auto;
-      }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
     }
   </style>
 </head>
 <body>
-  <div class="progress-track">
-    <div class="progress-fill" id="progressFill"></div>
-  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
 
-  <div class="deck-viewport" id="viewport">
+  <div class="deck-viewport">
     <div class="slide-frame" id="slideFrame">
 
       <!-- ═══════════════════════════════════════════════════ -->
@@ -748,15 +554,15 @@
       <!-- ═══════════════════════════════════════════════════ -->
       <section class="slide slide-hero active" data-title="Terang — Kas RT yang Terang">
         <div class="slide-header">
-          <span class="eyebrow">Platform Pengelolaan RT/RW &amp; Perumahan</span>
-          <span class="brand-mini">Presentasi Produk</span>
+          <span class="eyebrow">Platform Digital RT/RW &amp; Perumahan</span>
+          <span class="brand-mini">Ringkasan Produk</span>
         </div>
 
-        <div class="slide-body" style="justify-content: center;">
+        <div class="slide-body">
           <div class="grid-2-wide" style="gap: 48px;">
             <div>
-              <div style="display: flex; align-items: center; gap: 18px; margin-bottom: 28px;">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="76" height="76" style="border-radius: 18px; box-shadow: 0 12px 30px rgba(59,130,246,0.4);">
+              <div style="display: flex; align-items: center; gap: 18px; margin-bottom: 26px;">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="74" height="74" style="border-radius: 18px; box-shadow: 0 12px 30px rgba(59,130,246,0.4);">
                   <defs>
                     <linearGradient id="gCover" x1="0" y1="0" x2="1" y2="1">
                       <stop offset="0" stop-color="#3B82F6"/>
@@ -775,56 +581,55 @@
                   <rect width="512" height="512" fill="#fff" mask="url(#mCover)"/>
                 </svg>
                 <div>
-                  <div style="font-size: 56px; font-weight: 800; letter-spacing: -0.03em; line-height: 1;">Terang</div>
-                  <div style="font-size: 20px; color: #93C5FD; font-weight: 600; margin-top: 4px;">Kas RT yang terang</div>
+                  <div style="font-size: 54px; font-weight: 800; letter-spacing: -0.03em; line-height: 1;">Terang</div>
+                  <div style="font-size: 19px; color: #93C5FD; font-weight: 600; margin-top: 4px;">Kas RT yang terang</div>
                 </div>
               </div>
 
-              <h1 style="font-size: 36px; font-weight: 700; line-height: 1.25; color: #F8FAFC; margin-bottom: 18px;">
+              <h1 style="font-size: 35px; font-weight: 700; line-height: 1.25; color: #F8FAFC; margin-bottom: 16px;">
                 Iuran, kas transparan, surat-menyurat, dan pengumuman warga dalam satu tempat.
               </h1>
 
-              <p style="font-size: 17px; line-height: 1.6; color: #94A3B8; margin-bottom: 30px;">
-                Dibangun khusus untuk pengurus RT/RW dan pengelola perumahan yang ingin meninggalkan pencatatan manual di buku atau spreadsheet.
+              <p style="font-size: 16.5px; line-height: 1.58; color: #94A3B8; margin-bottom: 28px;">
+                Solusi praktis untuk pengurus RT/RW dan pengelola perumahan yang ingin beralih dari buku catatan &amp; spreadsheet manual.
               </p>
 
-              <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-                <span style="background: rgba(16,185,129,0.16); color: #6EE7B7; border: 1px solid rgba(110,231,183,0.28); padding: 8px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 700;">✓ Transparansi Kas Real-Time</span>
-                <span style="background: rgba(59,130,246,0.18); color: #93C5FD; border: 1px solid rgba(147,197,253,0.28); padding: 8px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 700;">✓ Siap Multi-RW &amp; IPL</span>
-                <span style="background: rgba(167,139,250,0.18); color: #C4B5FD; border: 1px solid rgba(196,181,253,0.28); padding: 8px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 700;">✓ Akses Web di HP &amp; Laptop</span>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <span style="background: rgba(16,185,129,0.16); color: #6EE7B7; border: 1px solid rgba(110,231,183,0.28); padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;">✓ Kas Transparan</span>
+                <span style="background: rgba(59,130,246,0.18); color: #93C5FD; border: 1px solid rgba(147,197,253,0.28); padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;">✓ Multi-Role &amp; Multi-RW</span>
+                <span style="background: rgba(167,139,250,0.18); color: #C4B5FD; border: 1px solid rgba(196,181,253,0.28); padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;">✓ Tanpa Install Aplikasi</span>
               </div>
             </div>
 
-            <!-- Hero Visual Preview -->
-            <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 22px; padding: 22px; backdrop-filter: blur(10px);">
+            <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 22px; padding: 20px;">
               <div style="background: #FFFFFF; border-radius: 14px; padding: 20px; color: var(--text);">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
                   <div>
-                    <div style="font-size: 11px; font-weight: 700; color: var(--text-soft); text-transform: uppercase;">Saldo Kas RT Saat Ini</div>
-                    <div style="font-size: 28px; font-weight: 800; color: var(--text); margin-top: 2px;">Rp 18.450.000</div>
+                    <div style="font-size: 11px; font-weight: 700; color: var(--text-soft); text-transform: uppercase;">Saldo Kas RT</div>
+                    <div style="font-size: 27px; font-weight: 800; color: var(--text); margin-top: 2px;">Rp 18.450.000</div>
                   </div>
                   <span class="badge badge-emerald">● Terverifikasi</span>
                 </div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;">
-                  <div style="background: var(--emerald-bg); padding: 12px; border-radius: 10px;">
-                    <div style="font-size: 11px; color: #047857; font-weight: 600;">Pemasukan Bulan Ini</div>
-                    <div style="font-size: 16px; font-weight: 800; color: #065F46; margin-top: 2px;">+ Rp 4.250.000</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
+                  <div style="background: var(--emerald-bg); padding: 10px 12px; border-radius: 10px;">
+                    <div style="font-size: 11px; color: #047857; font-weight: 600;">Pemasukan</div>
+                    <div style="font-size: 15px; font-weight: 800; color: #065F46; margin-top: 2px;">+ Rp 4.250.000</div>
                   </div>
-                  <div style="background: var(--rose-bg); padding: 12px; border-radius: 10px;">
-                    <div style="font-size: 11px; color: #BE123C; font-weight: 600;">Pengeluaran Bulan Ini</div>
-                    <div style="font-size: 16px; font-weight: 800; color: #9F1239; margin-top: 2px;">- Rp 1.850.000</div>
+                  <div style="background: var(--rose-bg); padding: 10px 12px; border-radius: 10px;">
+                    <div style="font-size: 11px; color: #BE123C; font-weight: 600;">Pengeluaran</div>
+                    <div style="font-size: 15px; font-weight: 800; color: #9F1239; margin-top: 2px;">- Rp 1.850.000</div>
                   </div>
                 </div>
-                <div style="border-top: 1px solid var(--border); padding-top: 14px; display: flex; flex-direction: column; gap: 9px;">
-                  <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
+                <div style="border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
                     <span style="font-weight: 600;">Iuran Blok A-12 (Bpk. Hendra)</span>
                     <span class="badge badge-emerald">Lunas</span>
                   </div>
-                  <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
                     <span style="font-weight: 600;">Iuran Blok B-04 (Ibu Sari)</span>
                     <span class="badge badge-amber">Menunggu Cek</span>
                   </div>
-                  <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
                     <span style="font-weight: 600;">Surat Pengantar Domisili</span>
                     <span class="badge badge-blue">Disetujui · PDF</span>
                   </div>
@@ -835,345 +640,48 @@
         </div>
 
         <div class="slide-footer">
-          <span>Terang — Aplikasi Pengelolaan Perumahan &amp; RT/RW</span>
-          <span>Gunakan tombol panah ← → untuk navigasi</span>
+          <span>Terang — Aplikasi Pengelolaan RT/RW &amp; Perumahan</span>
+          <span>01 / 07</span>
         </div>
       </section>
 
       <!-- ═══════════════════════════════════════════════════ -->
-      <!-- SLIDE 2: MASALAH PENGURUS                           -->
+      <!-- SLIDE 2: MASALAH VS SOLUSI                          -->
       <!-- ═══════════════════════════════════════════════════ -->
-      <section class="slide" data-title="Tantangan Pengelolaan RT/RW Saat Ini">
+      <section class="slide" data-title="Sebelum vs Sesudah Pakai Terang">
         <div class="slide-header">
-          <span class="eyebrow">Latar Belakang Masalah</span>
+          <span class="eyebrow">Masalah &amp; Solusi</span>
           <span class="brand-mini">Terang</span>
         </div>
 
-        <h2 class="slide-title">Mengurus lingkungan itu mulia,<br/>tapi administrasinya sering bikin lelah.</h2>
-        <p class="slide-subtitle">Empat kendala klasik yang hampir selalu dialami pengurus RT/RW dan pengelola perumahan:</p>
+        <h2 class="slide-title">Dari pencatatan manual yang melelahkan ke sistem yang serba jelas.</h2>
+        <p class="slide-subtitle">Perbandingan operasional pengurus RT/RW sebelum dan sesudah menggunakan Terang:</p>
 
         <div class="slide-body">
-          <div class="grid-2" style="gap: 22px;">
-            <div class="card" style="display: flex; gap: 16px; align-items: flex-start;">
-              <div class="icon-box icon-rose">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <div class="grid-2">
+            <div class="card" style="background: #FFF1F2; border-color: #FECDD3;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                <h3 style="color: #9F1239; font-size: 19px; margin: 0;">Cara Lama (Manual &amp; Grup WA)</h3>
+                <span class="badge badge-rose">Rawan Ribet</span>
               </div>
-              <div>
-                <h3>Bukti Transfer Tenggelam di WhatsApp</h3>
-                <p>Bendahara harus menyisir ratusan chat grup setiap akhir bulan untuk mencocokkan bukti transfer satu per satu ke buku kas atau Excel.</p>
-              </div>
-            </div>
-
-            <div class="card" style="display: flex; gap: 16px; align-items: flex-start;">
-              <div class="icon-box icon-amber">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-              </div>
-              <div>
-                <h3>Kurang Transparan, Rawan Salah Paham</h3>
-                <p>Laporan kas baru dibagikan sebulan sekali berupa foto tabel buram. Warga sulit memantau saldo dan rincian pengeluaran secara terbuka.</p>
-              </div>
-            </div>
-
-            <div class="card" style="display: flex; gap: 16px; align-items: flex-start;">
-              <div class="icon-box icon-blue">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              </div>
-              <div>
-                <h3>Data Warga &amp; Surat Tersebar</h3>
-                <p>Data penghuni baru, warga pindah, dan permohonan surat pengantar masih dicatat manual sehingga sulit dilacak saat dibutuhkan cepat.</p>
-              </div>
-            </div>
-
-            <div class="card" style="display: flex; gap: 16px; align-items: flex-start;">
-              <div class="icon-box icon-indigo">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
-              </div>
-              <div>
-                <h3>Info Penting Tertimbun Obrolan Grup</h3>
-                <p>Pengumuman kerja bakti, keamanan, atau keluhan warga cepat tenggelam di grup WA. Membuat poster pengumuman pun menyita waktu Humas.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="slide-footer">
-          <span>Terang — Kas RT yang terang</span>
-          <span>02 / 12</span>
-        </div>
-      </section>
-
-      <!-- ═══════════════════════════════════════════════════ -->
-      <!-- SLIDE 3: SOLUSI TERANG                              -->
-      <!-- ═══════════════════════════════════════════════════ -->
-      <section class="slide" data-title="Solusi: Satu Aplikasi untuk Seluruh Lingkungan">
-        <div class="slide-header">
-          <span class="eyebrow">Solusi Kami</span>
-          <span class="brand-mini">Terang</span>
-        </div>
-
-        <h2 class="slide-title">Kenalkan <span style="color: var(--primary);">Terang</span> — satu sistem terpadu<br/>untuk pengurus dan warga.</h2>
-        <p class="slide-subtitle">Menggantikan catatan buku, Excel manual, dan tumpukan chat menjadi alur kerja digital yang rapi dan transparan.</p>
-
-        <div class="slide-body">
-          <div class="grid-4">
-            <div class="card-white" style="display: flex; flex-direction: column;">
-              <div class="icon-box icon-emerald">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-              </div>
-              <h3 style="font-size: 17px;">Iuran &amp; Kas</h3>
-              <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.55;">Unggah bukti transfer, verifikasi 1 klik, otomatis masuk kas, lengkap dengan grafik 6 bulan &amp; halaman kas publik.</p>
-            </div>
-
-            <div class="card-white" style="display: flex; flex-direction: column;">
-              <div class="icon-box icon-blue">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
-              </div>
-              <h3 style="font-size: 17px;">Surat &amp; Warga</h3>
-              <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.55;">Permohonan surat online dengan lampiran PDF, verifikasi warga baru, serta master data blok &amp; penghuni.</p>
-            </div>
-
-            <div class="card-white" style="display: flex; flex-direction: column;">
-              <div class="icon-box icon-indigo">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-              </div>
-              <h3 style="font-size: 17px;">Info &amp; Forum</h3>
-              <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.55;">Pengumuman resmi dilengkapi <strong>AI Flyer Generator</strong> serta Thread Warga untuk diskusi dan keluhan bergambar.</p>
-            </div>
-
-            <div class="card-white" style="display: flex; flex-direction: column;">
-              <div class="icon-box icon-amber">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
-              </div>
-              <h3 style="font-size: 17px;">Skala Perumahan</h3>
-              <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.55;">Mendukung banyak RW, tagihan <strong>IPL per tipe rumah</strong>, serta arsitektur Multi-Tenant yang aman dan terisolasi.</p>
-            </div>
-          </div>
-
-          <div style="margin-top: 24px; background: var(--blue-bg); border: 1px solid #BFDBFE; border-radius: 14px; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between;">
-            <div style="font-size: 15px; font-weight: 700; color: #1E3A8A;">
-              ✨ Cukup buka lewat browser HP atau laptop — warga tidak perlu repot install aplikasi berat di Play Store / App Store.
-            </div>
-            <span class="badge badge-blue">Web App Responsif</span>
-          </div>
-        </div>
-
-        <div class="slide-footer">
-          <span>Terang — Kas RT yang terang</span>
-          <span>03 / 12</span>
-        </div>
-      </section>
-
-      <!-- ═══════════════════════════════════════════════════ -->
-      <!-- SLIDE 4: FITUR IURAN & VERIFIKASI                   -->
-      <!-- ═══════════════════════════════════════════════════ -->
-      <section class="slide" data-title="Iuran Warga & Verifikasi Bendahara">
-        <div class="slide-header">
-          <span class="eyebrow">Fitur Unggulan 01 · Iuran</span>
-          <span class="brand-mini">Terang</span>
-        </div>
-
-        <h2 class="slide-title">Bayar iuran tanpa kirim ulang bukti di grup WA.</h2>
-        <p class="slide-subtitle">Alur pembayaran yang jelas bagi warga dan menghemat waktu rekonsiliasi Bendahara hingga 80%.</p>
-
-        <div class="slide-body">
-          <div class="grid-2-wide">
-            <ul class="check-list">
-              <li>
-                <span class="check-dot">1</span>
-                <div><strong>Warga Unggah Bukti Transfer</strong><br/>Pilih bulan iuran, lihat nomor rekening resmi RT di layar, unggah foto bukti transfer (JPG/PNG/WebP).</div>
-              </li>
-              <li>
-                <span class="check-dot">2</span>
-                <div><strong>Bendahara Review &amp; Verifikasi 1 Klik</strong><br/>Daftar antrean pembayaran tampil rapi. Bendahara cek foto bukti, lalu klik <em>Setujui</em> atau <em>Tolak</em> dengan catatan alasan.</div>
-              </li>
-              <li>
-                <span class="check-dot">3</span>
-                <div><strong>Otomatis Masuk Catatan Kas RT</strong><br/>Begitu disetujui, nominal iuran langsung tercatat sebagai pemasukan di buku kas tanpa perlu input dua kali.</div>
-              </li>
-              <li>
-                <span class="check-dot">4</span>
-                <div><strong>Riwayat Transparan per Warga</strong><br/>Warga selalu tahu status iurannya: <em>Menunggu Verifikasi</em>, <em>Disetujui</em>, atau <em>Ditolak</em>.</div>
-              </li>
-            </ul>
-
-            <div class="mockup-window">
-              <div class="mockup-topbar">
-                <div class="mockup-dots"><span></span><span></span><span></span></div>
-                <div class="mockup-url">terang.app/bendahara/iuran</div>
-                <span class="badge badge-blue">Bendahara</span>
-              </div>
-              <div class="mockup-content">
-                <div style="font-size: 14px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
-                  <span>Antrean Verifikasi Iuran</span>
-                  <span style="font-size: 12px; color: var(--text-soft); font-weight: 600;">November 2026</span>
-                </div>
-                <table class="mini-table">
-                  <thead>
-                    <tr>
-                      <th>Warga &amp; Blok</th>
-                      <th>Nominal</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td><strong>Bpk. Hendra</strong><div style="font-size:11px;color:var(--text-soft);">Blok A-12</div></td>
-                      <td>Rp 50.000</td>
-                      <td><span class="badge badge-emerald">✓ Disetujui</span></td>
-                    </tr>
-                    <tr>
-                      <td><strong>Ibu Sari W.</strong><div style="font-size:11px;color:var(--text-soft);">Blok B-04</div></td>
-                      <td>Rp 50.000</td>
-                      <td><span class="badge badge-amber">⏳ Menunggu</span></td>
-                    </tr>
-                    <tr>
-                      <td><strong>Bpk. Dimas</strong><div style="font-size:11px;color:var(--text-soft);">Blok A-08</div></td>
-                      <td>Rp 50.000</td>
-                      <td><span class="badge badge-emerald">✓ Disetujui</span></td>
-                    </tr>
-                    <tr>
-                      <td><strong>Ibu Rina</strong><div style="font-size:11px;color:var(--text-soft);">Blok C-02</div></td>
-                      <td>Rp 50.000</td>
-                      <td><span class="badge badge-rose">✕ Bukti Buram</span></td>
-                    </tr>
-                  </tbody>
-                </table>
-                <div style="margin-top: 14px; background: var(--emerald-bg); border: 1px solid #A7F3D0; border-radius: 10px; padding: 10px 12px; font-size: 12px; color: #065F46; font-weight: 600;">
-                  ✓ Iuran Disetujui otomatis mencatat pemasukan ke Cashflow RT.
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="slide-footer">
-          <span>Terang — Kas RT yang terang</span>
-          <span>04 / 12</span>
-        </div>
-      </section>
-
-      <!-- ═══════════════════════════════════════════════════ -->
-      <!-- SLIDE 5: KAS TRANSPARAN & GRAFIK 6 BULAN            -->
-      <!-- ═══════════════════════════════════════════════════ -->
-      <section class="slide" data-title="Kas Transparan & Grafik 6 Bulan">
-        <div class="slide-header">
-          <span class="eyebrow">Fitur Unggulan 02 · Transparansi Kas</span>
-          <span class="brand-mini">Terang</span>
-        </div>
-
-        <h2 class="slide-title">Bangun kepercayaan warga lewat kas yang terbuka.</h2>
-        <p class="slide-subtitle">Semua pemasukan dan pengeluaran tercatat jelas, divisualisasikan dalam grafik, dan dapat dipantau warga kapan saja.</p>
-
-        <div class="slide-body">
-          <div class="grid-2-wide">
-            <div class="mockup-window">
-              <div class="mockup-topbar">
-                <div class="mockup-dots"><span></span><span></span><span></span></div>
-                <div class="mockup-url">terang.app/cashflow/public</div>
-                <span class="badge badge-emerald">Kas Publik</span>
-              </div>
-              <div class="mockup-content">
-                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px;">
-                  <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;">
-                    <div style="font-size: 10.5px; color: var(--text-soft); font-weight: 700;">SALDO AKHIR</div>
-                    <div style="font-size: 16px; font-weight: 800; color: var(--primary); margin-top: 3px;">Rp 18,45 Jt</div>
-                  </div>
-                  <div style="background: var(--emerald-bg); border: 1px solid #A7F3D0; border-radius: 10px; padding: 10px 12px;">
-                    <div style="font-size: 10.5px; color: #047857; font-weight: 700;">MASUK (6 BLN)</div>
-                    <div style="font-size: 16px; font-weight: 800; color: #065F46; margin-top: 3px;">Rp 26,80 Jt</div>
-                  </div>
-                  <div style="background: var(--rose-bg); border: 1px solid #FECDD3; border-radius: 10px; padding: 10px 12px;">
-                    <div style="font-size: 10.5px; color: #BE123C; font-weight: 700;">KELUAR (6 BLN)</div>
-                    <div style="font-size: 16px; font-weight: 800; color: #9F1239; margin-top: 3px;">Rp 14,15 Jt</div>
-                  </div>
-                </div>
-
-                <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; display: flex; justify-content: space-between;">
-                  <span>Grafik Pemasukan vs Pengeluaran (6 Bulan)</span>
-                  <span style="font-weight: 600; font-size: 11px;">
-                    <span style="color: #059669;">■ Masuk</span> &nbsp; <span style="color: #E11D48;">■ Keluar</span>
-                  </span>
-                </div>
-
-                <div class="chart-box">
-                  <div class="chart-group"><div class="chart-bars"><div class="bar bar-in" style="height: 74px;"></div><div class="bar bar-out" style="height: 44px;"></div></div><span class="chart-label">Jun</span></div>
-                  <div class="chart-group"><div class="chart-bars"><div class="bar bar-in" style="height: 82px;"></div><div class="bar bar-out" style="height: 52px;"></div></div><span class="chart-label">Jul</span></div>
-                  <div class="chart-group"><div class="chart-bars"><div class="bar bar-in" style="height: 92px;"></div><div class="bar bar-out" style="height: 68px;"></div></div><span class="chart-label">Agu</span></div>
-                  <div class="chart-group"><div class="chart-bars"><div class="bar bar-in" style="height: 80px;"></div><div class="bar bar-out" style="height: 38px;"></div></div><span class="chart-label">Sep</span></div>
-                  <div class="chart-group"><div class="chart-bars"><div class="bar bar-in" style="height: 88px;"></div><div class="bar bar-out" style="height: 46px;"></div></div><span class="chart-label">Okt</span></div>
-                  <div class="chart-group"><div class="chart-bars"><div class="bar bar-in" style="height: 98px;"></div><div class="bar bar-out" style="height: 40px;"></div></div><span class="chart-label">Nov</span></div>
-                </div>
-              </div>
-            </div>
-
-            <div style="display: flex; flex-direction: column; gap: 18px;">
-              <div class="card">
-                <h3>Halaman Kas Publik (Transparansi Penuh)</h3>
-                <p>Laporan kas RT dapat diakses secara terbuka oleh warga. Tidak ada lagi kecurigaan soal penggunaan dana keamanan, kebersihan, atau acara warga.</p>
-              </div>
-              <div class="card">
-                <h3>Catat Pemasukan &amp; Pengeluaran Mudah</h3>
-                <p>Bendahara bisa mencatat pengeluaran operasional (lampu jalan, sampah, konsumsi rapat) maupun pemasukan lain dalam hitungan detik.</p>
-              </div>
-              <div class="card">
-                <h3>Siap untuk Laporan Rapat Warga</h3>
-                <p>Grafik tren 6 bulan dan rincian transaksi otomatis tersusun rapi — tinggal tampilkan saat rapat bulanan RT/RW.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="slide-footer">
-          <span>Terang — Kas RT yang terang</span>
-          <span>05 / 12</span>
-        </div>
-      </section>
-
-      <!-- ═══════════════════════════════════════════════════ -->
-      <!-- SLIDE 6: SURAT-MENYURAT & MASTER DATA WARGA         -->
-      <!-- ═══════════════════════════════════════════════════ -->
-      <section class="slide" data-title="Surat-Menyurat & Master Data Warga">
-        <div class="slide-header">
-          <span class="eyebrow">Fitur Unggulan 03 · Administrasi</span>
-          <span class="brand-mini">Terang</span>
-        </div>
-
-        <h2 class="slide-title">Administrasi sekretaris rapi, warga dilayani lebih cepat.</h2>
-        <p class="slide-subtitle">Dari pengajuan surat pengantar hingga pendataan penghuni per blok rumah — semua tersimpan rapi di satu database.</p>
-
-        <div class="slide-body">
-          <div class="grid-2" style="gap: 28px;">
-            <div class="card-white" style="display: flex; flex-direction: column; gap: 16px;">
-              <div style="display: flex; align-items: center; gap: 12px;">
-                <div class="icon-box icon-blue" style="margin-bottom: 0;">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                </div>
-                <div>
-                  <h3 style="margin-bottom: 2px;">Layanan Surat-Menyurat Online</h3>
-                  <span style="font-size: 13px; color: var(--text-soft);">Domisili · Pengantar KTP/KK · SKTM · Usaha</span>
-                </div>
-              </div>
-              <ul class="check-list" style="gap: 11px;">
-                <li style="font-size: 14.5px;"><span class="check-dot" style="width:20px;height:20px;font-size:11px;">✓</span><span>Warga mengajukan permohonan surat langsung dari HP beserta keterangan keperluannya.</span></li>
-                <li style="font-size: 14.5px;"><span class="check-dot" style="width:20px;height:20px;font-size:11px;">✓</span><span>Sekretaris / Ketua RT meninjau antrean (Menunggu, Disetujui, Ditolak).</span></li>
-                <li style="font-size: 14.5px;"><span class="check-dot" style="width:20px;height:20px;font-size:11px;">✓</span><span><strong>Lampirkan PDF surat resmi</strong> agar warga bisa langsung mengunduh dokumen yang sudah disetujui.</span></li>
+              <ul class="bullet-list">
+                <li><span class="dot dot-rose">✕</span><span><strong>Bukti transfer tenggelam di chat</strong> — bendahara harus rekap manual satu per satu ke buku/Excel.</span></li>
+                <li><span class="dot dot-rose">✕</span><span><strong>Transparansi kas terbatas</strong> — laporan baru dikirim sebulan sekali, warga sulit memantau saldo.</span></li>
+                <li><span class="dot dot-rose">✕</span><span><strong>Data warga &amp; surat tercecer</strong> — susah melacak penghuni baru, warga pindah, atau arsip surat.</span></li>
+                <li><span class="dot dot-rose">✕</span><span><strong>Pengumuman tertimbun obrolan</strong> — bikin poster butuh waktu, keluhan warga sering terlewat.</span></li>
               </ul>
             </div>
 
-            <div class="card-white" style="display: flex; flex-direction: column; gap: 16px;">
-              <div style="display: flex; align-items: center; gap: 12px;">
-                <div class="icon-box icon-emerald" style="margin-bottom: 0;">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                </div>
-                <div>
-                  <h3 style="margin-bottom: 2px;">Master Data Warga &amp; Verifikasi</h3>
-                  <span style="font-size: 13px; color: var(--text-soft);">Data Blok · Status Tinggal · Registrasi Terkontrol</span>
-                </div>
+            <div class="card" style="background: #ECFDF5; border-color: #A7F3D0;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                <h3 style="color: #065F46; font-size: 19px; margin: 0;">Dengan Terang</h3>
+                <span class="badge badge-emerald">Rapi &amp; Otomatis</span>
               </div>
-              <ul class="check-list" style="gap: 11px;">
-                <li style="font-size: 14.5px;"><span class="check-dot" style="width:20px;height:20px;font-size:11px;">✓</span><span><strong>Verifikasi Warga Baru:</strong> pendaftar masuk status <em>Pending</em> sampai disetujui pengurus agar orang asing tidak bisa masuk.</span></li>
-                <li style="font-size: 14.5px;"><span class="check-dot" style="width:20px;height:20px;font-size:11px;">✓</span><span><strong>Status Hunian Lengkap:</strong> lacak warga aktif, kontraktor/tetap, hingga warga yang sudah <em>Pindah</em>.</span></li>
-                <li style="font-size: 14.5px;"><span class="check-dot" style="width:20px;height:20px;font-size:11px;">✓</span><span><strong>Tambah Warga Manual:</strong> pengurus dapat membuatkan akun untuk warga senior yang kurang terbiasa mendaftar sendiri.</span></li>
+              <ul class="bullet-list">
+                <li><span class="dot dot-emerald">✓</span><span><strong>Verifikasi iuran 1 klik</strong> — warga unggah bukti, bendahara setujui, langsung tercatat ke kas RT.</span></li>
+                <li><span class="dot dot-emerald">✓</span><span><strong>Halaman Kas Publik &amp; Grafik 6 Bulan</strong> — saldo, pemasukan, dan pengeluaran bisa dipantau kapan saja.</span></li>
+                <li><span class="dot dot-emerald">✓</span><span><strong>Administrasi terpusat</strong> — permohonan surat online + lampiran PDF &amp; Master Data Warga per blok.</span></li>
+                <li><span class="dot dot-emerald">✓</span><span><strong>AI Flyer &amp; Thread Warga</strong> — poster pengumuman dibuat otomatis oleh AI, diskusi warga tersusun rapi.</span></li>
               </ul>
             </div>
           </div>
@@ -1181,329 +689,293 @@
 
         <div class="slide-footer">
           <span>Terang — Kas RT yang terang</span>
-          <span>06 / 12</span>
+          <span>02 / 07</span>
         </div>
       </section>
 
       <!-- ═══════════════════════════════════════════════════ -->
-      <!-- SLIDE 7: PENGUMUMAN AI FLYER & THREAD WARGA         -->
+      <!-- SLIDE 3: FITUR KEUANGAN (IURAN, KAS & IPL)          -->
       <!-- ═══════════════════════════════════════════════════ -->
-      <section class="slide" data-title="Pengumuman AI Flyer & Forum Thread Warga">
+      <section class="slide" data-title="Fitur Keuangan: Iuran, Kas Transparan & IPL">
         <div class="slide-header">
-          <span class="eyebrow">Fitur Unggulan 04 · Komunikasi Warga</span>
+          <span class="eyebrow">Fitur Utama · Keuangan</span>
           <span class="brand-mini">Terang</span>
         </div>
 
-        <h2 class="slide-title">Pengumuman makin menarik dengan AI Flyer,<br/>aspirasi warga tertampung rapi.</h2>
-        <p class="slide-subtitle">Humas tidak perlu jago desain grafis, dan keluhan warga tidak lagi hilang tertimbun stiker di grup chat.</p>
+        <h2 class="slide-title">Iuran RT, Kas Transparan, hingga Tagihan IPL Perumahan.</h2>
+        <p class="slide-subtitle">Semua arus keuangan lingkungan tercatat otomatis dan mudah dipertanggungjawabkan ke warga.</p>
 
         <div class="slide-body">
-          <div class="grid-2" style="gap: 28px;">
-            <!-- Left: Pengumuman + AI Flyer -->
-            <div class="card-white" style="display: flex; flex-direction: column; justify-content: space-between;">
-              <div>
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                  <span class="badge badge-blue">✨ AI Flyer Generator</span>
-                  <span style="font-size: 12px; color: var(--text-soft); font-weight: 600;">Modul Humas</span>
-                </div>
-                <h3 style="font-size: 20px; margin-bottom: 8px;">Broadcast Pengumuman &amp; Poster Otomatis</h3>
-                <p style="font-size: 14.5px; color: var(--text-muted); line-height: 1.55; margin-bottom: 16px;">
-                  Cukup isi <strong>Judul</strong>, pilih <strong>Kategori</strong> (Umum, Keamanan, Kebersihan, Acara), dan tulis <strong>Agenda</strong> — Terang otomatis menghasilkan desain flyer profesional dengan AI, atau unggah flyer manual sendiri.
-                </p>
-              </div>
-
-              <div style="background: linear-gradient(135deg, #EFF6FF 0%, #EEF2FF 100%); border: 1px solid #C7D2FE; border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 14px;">
-                <div style="width: 54px; height: 68px; border-radius: 8px; background: var(--gradient); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; text-align: center; flex-shrink: 0; padding: 4px;">
-                  <span>KERJA</span><span>BAKTI</span><span style="font-size: 8px; opacity: 0.8; margin-top: 2px;">MINGGU</span>
-                </div>
-                <div style="font-size: 13px; color: #312E81; line-height: 1.45;">
-                  <strong>Contoh:</strong> Ketik <em>"Kerja Bakti Minggu 07.00 di Taman Blok A"</em> → Klik <strong>Buat Flyer AI</strong> → Langsung tampil di beranda seluruh warga!
-                </div>
-              </div>
+          <div class="grid-3" style="margin-bottom: 18px;">
+            <div class="card-white">
+              <div class="icon-box icon-blue">💳</div>
+              <h3>Iuran Warga 1 Klik</h3>
+              <p>Warga unggah bukti transfer &amp; lihat nomor rekening resmi. Bendahara cek foto lalu klik <strong>Setujui</strong> — otomatis masuk ke kas tanpa input ulang.</p>
             </div>
 
-            <!-- Right: Thread Warga -->
-            <div class="card-white" style="display: flex; flex-direction: column; justify-content: space-between;">
-              <div>
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                  <span class="badge badge-emerald">💬 Forum Lingkungan</span>
-                  <span style="font-size: 12px; color: var(--text-soft); font-weight: 600;">Thread Warga</span>
-                </div>
-                <h3 style="font-size: 20px; margin-bottom: 8px;">Diskusi, Laporan Keluhan &amp; Lampiran Foto</h3>
-                <p style="font-size: 14.5px; color: var(--text-muted); line-height: 1.55; margin-bottom: 16px;">
-                  Ruang diskusi khusus warga per topik — lengkap dengan fitur <strong>lampiran gambar</strong> (mis. lampu jalan mati, saluran mampet), tombol suka, dan komentar berurutan.
-                </p>
-              </div>
-
-              <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;">
-                <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-soft); margin-bottom: 6px;">
-                  <strong style="color: var(--text);">Bpk. Adi · Blok B-11</strong>
-                  <span>10 menit lalu</span>
-                </div>
-                <div style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 8px;">
-                  "Lampu PJU dekat pos satpam belakang redup sejak semalam, terlampir fotonya. Mohon dicek pengurus."
-                </div>
-                <div style="display: flex; gap: 10px; font-size: 12px; font-weight: 600; color: var(--primary);">
-                  <span>📷 1 Lampiran Foto</span>
-                  <span>👍 8 Dukungan</span>
-                  <span>💬 3 Komentar</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="slide-footer">
-          <span>Terang — Kas RT yang terang</span>
-          <span>07 / 12</span>
-        </div>
-      </section>
-
-      <!-- ═══════════════════════════════════════════════════ -->
-      <!-- SLIDE 8: MULTI-RW & TAGIHAN IPL                     -->
-      <!-- ═══════════════════════════════════════════════════ -->
-      <section class="slide" data-title="Siap untuk Pengelola Perumahan: Multi-RW & IPL">
-        <div class="slide-header">
-          <span class="eyebrow">Khusus Pengelola Perumahan &amp; Estate</span>
-          <span class="brand-mini">Terang</span>
-        </div>
-
-        <h2 class="slide-title">Bukan hanya untuk satu RT — siap kelola<br/>Multi-RW &amp; Tagihan IPL Perumahan.</h2>
-        <p class="slide-subtitle">Arsitektur data Terang memisahkan <strong>Kas RT</strong> dan <strong>IPL (Iuran Pengelolaan Lingkungan)</strong> secara bersih.</p>
-
-        <div class="slide-body">
-          <div class="grid-3" style="margin-bottom: 22px;">
-            <div class="card">
-              <div class="icon-box icon-blue">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-              </div>
-              <h3>Struktur Multi-RW</h3>
-              <p>Satu perumahan dapat memiliki banyak RW (RW 01, RW 02, dst.) dengan pengelompokan rumah dan blok yang dinamis.</p>
+            <div class="card-white">
+              <div class="icon-box icon-emerald">📊</div>
+              <h3>Kas Publik &amp; Grafik 6 Bulan</h3>
+              <p>Catat pemasukan/pengeluaran operasional dengan rapi. Warga bisa memantau saldo &amp; tren 6 bulan lewat halaman kas transparan.</p>
             </div>
 
-            <div class="card">
-              <div class="icon-box icon-emerald">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-              </div>
-              <h3>Tarif IPL per Tipe Rumah</h3>
-              <p>Atur tarif berbeda untuk Tipe 36, Tipe 45, Tipe 60, atau tarif seragam. Riwayat tarif tersimpan sehingga tagihan lama tidak berubah saat penyesuaian.</p>
-            </div>
-
-            <div class="card">
-              <div class="icon-box icon-indigo">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-              </div>
-              <h3>Generate Tagihan 1 Klik</h3>
-              <p>Buat tagihan IPL bulanan untuk seluruh rumah secara otomatis &amp; aman (tidak menimpa rumah yang sudah lunas), dengan status <em>Belum, Menunggu, Lunas, Dibebaskan</em>.</p>
+            <div class="card-white">
+              <div class="icon-box icon-indigo">🏘️</div>
+              <h3>Siap Multi-RW &amp; IPL</h3>
+              <p>Mendukung banyak RW dalam satu perumahan, tarif IPL berbeda per tipe rumah (36/45/60), serta generate tagihan bulanan sekali klik.</p>
             </div>
           </div>
 
-          <div class="card-accent" style="display: flex; align-items: center; justify-content: space-between; padding: 18px 26px;">
+          <div class="card" style="padding: 16px 22px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; align-items: center;">
             <div>
-              <div style="font-size: 16px; font-weight: 800; margin-bottom: 4px;">Pemisahan Role Pengelola IPL vs Pengurus RT</div>
-              <div style="font-size: 14px; color: #DBEAFE;">Pengelola estate dapat menagih &amp; memverifikasi IPL lintas RW tanpa mencampuri pembukuan kas internal masing-masing RT.</div>
+              <div style="font-size: 13px; font-weight: 800; color: var(--text); margin-bottom: 4px;">Visualisasi Laporan Kas Otomatis (6 Bulan)</div>
+              <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">Tinggal tampilkan saat rapat warga — tidak perlu lagi membuat grafik manual di Excel.</p>
+              <div style="display: flex; gap: 14px; font-size: 12px; font-weight: 700;">
+                <span style="color: #059669;">■ Pemasukan Iuran &amp; Lainnya</span>
+                <span style="color: #E11D48;">■ Pengeluaran Operasional</span>
+              </div>
             </div>
-            <span style="background: rgba(255,255,255,0.18); padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap;">Siap Skala Besar</span>
+            <div class="chart-box" style="border-bottom: none; height: 96px; padding: 0 8px;">
+              <div class="chart-group"><div class="chart-bars" style="height: 74px;"><div class="bar bar-in" style="height: 56px;"></div><div class="bar bar-out" style="height: 32px;"></div></div><span class="chart-label">Jun</span></div>
+              <div class="chart-group"><div class="chart-bars" style="height: 74px;"><div class="bar bar-in" style="height: 62px;"></div><div class="bar bar-out" style="height: 38px;"></div></div><span class="chart-label">Jul</span></div>
+              <div class="chart-group"><div class="chart-bars" style="height: 74px;"><div class="bar bar-in" style="height: 70px;"></div><div class="bar bar-out" style="height: 48px;"></div></div><span class="chart-label">Agu</span></div>
+              <div class="chart-group"><div class="chart-bars" style="height: 74px;"><div class="bar bar-in" style="height: 60px;"></div><div class="bar bar-out" style="height: 28px;"></div></div><span class="chart-label">Sep</span></div>
+              <div class="chart-group"><div class="chart-bars" style="height: 74px;"><div class="bar bar-in" style="height: 66px;"></div><div class="bar bar-out" style="height: 34px;"></div></div><span class="chart-label">Okt</span></div>
+              <div class="chart-group"><div class="chart-bars" style="height: 74px;"><div class="bar bar-in" style="height: 74px;"></div><div class="bar bar-out" style="height: 30px;"></div></div><span class="chart-label">Nov</span></div>
+            </div>
           </div>
         </div>
 
         <div class="slide-footer">
           <span>Terang — Kas RT yang terang</span>
-          <span>08 / 12</span>
+          <span>03 / 07</span>
         </div>
       </section>
 
       <!-- ═══════════════════════════════════════════════════ -->
-      <!-- SLIDE 9: HAK AKSES MULTI-ROLE                       -->
+      <!-- SLIDE 4: FITUR ADMINISTRASI & KOMUNIKASI            -->
       <!-- ═══════════════════════════════════════════════════ -->
-      <section class="slide" data-title="Pembagian Hak Akses Multi-Role">
+      <section class="slide" data-title="Administrasi Warga & Komunikasi Modern">
         <div class="slide-header">
-          <span class="eyebrow">Tata Kelola · Multi-Role</span>
+          <span class="eyebrow">Fitur Utama · Administrasi &amp; Komunikasi</span>
           <span class="brand-mini">Terang</span>
         </div>
 
-        <h2 class="slide-title">Setiap pengurus punya ruang kerja yang jelas.</h2>
-        <p class="slide-subtitle">Sistem hak akses berbasis peran (Role-Based Access Control) menjaga keamanan data dan mencegah tumpang tindih tugas.</p>
+        <h2 class="slide-title">Layanan surat cepat, data warga teratur, info lingkungan rapi.</h2>
+        <p class="slide-subtitle">Mempermudah pekerjaan Sekretaris dan Humas sekaligus meningkatkan kenyamanan warga.</p>
 
         <div class="slide-body">
-          <div class="grid-3" style="gap: 18px;">
+          <div class="grid-2" style="gap: 20px;">
+            <div class="card-white">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <span class="badge badge-blue">📄 Surat-Menyurat</span>
+                <span style="font-size: 12px; color: var(--text-soft); font-weight: 600;">Sekretaris &amp; Ketua RT</span>
+              </div>
+              <h3>Permohonan Surat Online + PDF</h3>
+              <p>Warga ajukan surat (domisili, pengantar KTP/KK, dll.) dari HP. Pengurus menyetujui &amp; melampirkan file PDF surat resmi untuk langsung diunduh warga.</p>
+            </div>
+
+            <div class="card-white">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <span class="badge badge-emerald">👥 Master Data Warga</span>
+                <span style="font-size: 12px; color: var(--text-soft); font-weight: 600;">Terverifikasi</span>
+              </div>
+              <h3>Data Penghuni &amp; Verifikasi Akun</h3>
+              <p>Kelola data per blok rumah (status <em>Aktif, Pending, Pindah</em>), verifikasi pendaftar baru agar aman, serta tambah akun manual untuk warga lansia.</p>
+            </div>
+
+            <div class="card-white">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <span class="badge badge-indigo">✨ AI Flyer Generator</span>
+                <span style="font-size: 12px; color: var(--text-soft); font-weight: 600;">Humas</span>
+              </div>
+              <h3>Pengumuman + Poster Otomatis</h3>
+              <p>Cukup ketik judul &amp; agenda acara (kerja bakti, rapat, keamanan) — AI langsung membuatkan flyer menarik siap tampil di beranda warga.</p>
+            </div>
+
+            <div class="card-white">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <span class="badge badge-amber">💬 Thread Warga</span>
+                <span style="font-size: 12px; color: var(--text-soft); font-weight: 600;">Forum Diskusi</span>
+              </div>
+              <h3>Diskusi &amp; Laporan Keluhan Bergambar</h3>
+              <p>Warga dapat melaporkan kendala lingkungan (lampu mati, saluran air, keamanan) lengkap dengan foto, dukungan, dan komentar yang rapi.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Terang — Kas RT yang terang</span>
+          <span>04 / 07</span>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════ -->
+      <!-- SLIDE 5: ROLE & HAK AKSES (SIAPA BISA APA)          -->
+      <!-- ═══════════════════════════════════════════════════ -->
+      <section class="slide" data-title="Role & Hak Akses: Siapa Bisa Apa?">
+        <div class="slide-header">
+          <span class="eyebrow">Multi-Role · Pembagian Tugas</span>
+          <span class="brand-mini">Terang</span>
+        </div>
+
+        <h2 class="slide-title">Role yang tersedia &amp; apa saja yang bisa dilakukan.</h2>
+        <p class="slide-subtitle">Hak akses terpisah sesuai struktur pengurus sehingga aman dan tidak saling tumpang tindih.</p>
+
+        <div class="slide-body" style="margin-top: 12px;">
+          <div class="grid-3" style="gap: 14px;">
             <div class="role-card" style="border-top: 4px solid var(--primary);">
-              <div class="role-header">
-                <span class="role-title">Ketua RT</span>
+              <div class="role-head">
+                <span class="role-name">Ketua RT</span>
                 <span class="badge badge-blue">Akses Penuh RT</span>
               </div>
-              <p class="role-desc">Memantau seluruh operasional RT: verifikasi warga, persetujuan surat, kas, iuran, pengumuman, dan pengaturan konfigurasi.</p>
+              <ul class="role-perms">
+                <li>Pantau seluruh kas, iuran &amp; laporan</li>
+                <li>Verifikasi warga baru &amp; setujui surat</li>
+                <li>Kelola pengumuman &amp; konfigurasi RT</li>
+              </ul>
             </div>
 
             <div class="role-card" style="border-top: 4px solid var(--emerald);">
-              <div class="role-header">
-                <span class="role-title">Bendahara</span>
+              <div class="role-head">
+                <span class="role-name">Bendahara</span>
                 <span class="badge badge-emerald">Keuangan</span>
               </div>
-              <p class="role-desc">Review &amp; verifikasi bukti transfer iuran warga, kelola pemasukan/pengeluaran kas, serta atur rekening &amp; nominal iuran.</p>
-            </div>
-
-            <div class="role-card" style="border-top: 4px solid var(--accent);">
-              <div class="role-header">
-                <span class="role-title">Sekretaris</span>
-                <span class="badge badge-blue">Administrasi</span>
-              </div>
-              <p class="role-desc">Verifikasi pendaftaran warga baru, kelola Master Data Warga &amp; rumah, serta memproses permohonan surat-menyurat.</p>
-            </div>
-
-            <div class="role-card" style="border-top: 4px solid var(--amber);">
-              <div class="role-header">
-                <span class="role-title">Humas</span>
-                <span class="badge badge-amber">Komunikasi</span>
-              </div>
-              <p class="role-desc">Membuat dan mempublikasikan pengumuman resmi lingkungan dilengkapi generator flyer AI atau unggah poster manual.</p>
-            </div>
-
-            <div class="role-card" style="border-top: 4px solid #0EA5E9;">
-              <div class="role-header">
-                <span class="role-title">Pengelola IPL</span>
-                <span class="badge badge-blue">Estate / RW</span>
-              </div>
-              <p class="role-desc">Mengatur tarif IPL per tipe rumah, membuat tagihan bulanan lintas RW, dan memverifikasi pelunasan IPL perumahan.</p>
-            </div>
-
-            <div class="role-card" style="border-top: 4px solid #64748B;">
-              <div class="role-header">
-                <span class="role-title">Warga</span>
-                <span class="badge badge-slate">Penghuni</span>
-              </div>
-              <p class="role-desc">Bayar iuran &amp; pantau riwayat, cek transparansi kas, ajukan surat online, baca pengumuman, dan berdiskusi di Thread Warga.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="slide-footer">
-          <span>Terang — Kas RT yang terang</span>
-          <span>09 / 12</span>
-        </div>
-      </section>
-
-      <!-- ═══════════════════════════════════════════════════ -->
-      <!-- SLIDE 10: ALUR ONBOARDING CEPAT                     -->
-      <!-- ═══════════════════════════════════════════════════ -->
-      <section class="slide" data-title="Cara Mulai: Onboarding Kurang dari 10 Menit">
-        <div class="slide-header">
-          <span class="eyebrow">Implementasi Mudah</span>
-          <span class="brand-mini">Terang</span>
-        </div>
-
-        <h2 class="slide-title">Cara mulai yang super simpel — warga siap pakai dalam hitungan menit.</h2>
-        <p class="slide-subtitle">Tidak perlu input ratusan data warga secara manual dari nol. Warga mendaftar mandiri memakai kode undangan.</p>
-
-        <div class="slide-body">
-          <div class="grid-4" style="gap: 20px;">
-            <div class="step-card">
-              <span class="step-num">1</span>
-              <h3 style="font-size: 17px;">Aktivasi Perumahan</h3>
-              <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.55;">Siapkan profil perumahan/RT, daftar blok rumah, rekening iuran, dan akun Ketua RT pertama.</p>
-            </div>
-
-            <div class="step-card">
-              <span class="step-num">2</span>
-              <h3 style="font-size: 17px;">Bagikan Kode Undangan</h3>
-              <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.55;">Kirim kode unik (mis. <strong>GRIYA2026</strong>) atau tautan khusus langsung ke grup WhatsApp warga.</p>
-            </div>
-
-            <div class="step-card">
-              <span class="step-num">3</span>
-              <h3 style="font-size: 17px;">Warga Daftar Mandiri</h3>
-              <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.55;">Warga membuka link, memasukkan kode undangan, memilih blok &amp; nomor rumah yang sudah tersedia otomatis.</p>
-            </div>
-
-            <div class="step-card">
-              <span class="step-num">4</span>
-              <h3 style="font-size: 17px;">Verifikasi &amp; Aktif</h3>
-              <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.55;">Sekretaris atau Ketua RT menyetujui pendaftaran warga. Seketika warga bisa bayar iuran &amp; akses layanan!</p>
-            </div>
-          </div>
-
-          <div style="margin-top: 26px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px;">
-            <div>
-              <div style="font-size: 14px; font-weight: 800; color: var(--text);">Bagaimana dengan warga lansia atau yang tidak sempat mendaftar?</div>
-              <div style="font-size: 13.5px; color: var(--text-muted); margin-top: 2px;">Pengurus dapat membuatkan akun warga secara manual dari menu <strong>Master Data Warga</strong> dan mencatat pembayarannya.</div>
-            </div>
-            <span class="badge badge-emerald" style="padding: 7px 14px;">Inklusif untuk Semua Warga</span>
-          </div>
-        </div>
-
-        <div class="slide-footer">
-          <span>Terang — Kas RT yang terang</span>
-          <span>10 / 12</span>
-        </div>
-      </section>
-
-      <!-- ═══════════════════════════════════════════════════ -->
-      <!-- SLIDE 11: KEAMANAN & PILIHAN DEPLOYMENT             -->
-      <!-- ═══════════════════════════════════════════════════ -->
-      <section class="slide" data-title="Keamanan Data & Fleksibilitas Deployment">
-        <div class="slide-header">
-          <span class="eyebrow">Keamanan &amp; Keandalan</span>
-          <span class="brand-mini">Terang</span>
-        </div>
-
-        <h2 class="slide-title">Data warga terlindungi, siap dipakai banyak perumahan.</h2>
-        <p class="slide-subtitle">Dibangun dengan standar keamanan database modern sehingga data setiap lingkungan terisolasi penuh.</p>
-
-        <div class="slide-body">
-          <div class="grid-2" style="gap: 28px;">
-            <div class="card-white">
-              <h3 style="font-size: 19px; margin-bottom: 14px; display: flex; align-items: center; gap: 10px;">
-                <span class="icon-box icon-emerald" style="width: 36px; height: 36px; margin-bottom: 0;">🔒</span>
-                Keamanan &amp; Privasi Data
-              </h3>
-              <ul class="check-list" style="gap: 12px;">
-                <li style="font-size: 14.5px;"><span class="check-dot" style="width:20px;height:20px;font-size:11px;">✓</span><span><strong>Isolasi Penuh per Perumahan (RLS):</strong> Setiap baris data dikunci di level database (PostgreSQL Row-Level Security) — perumahan A mustahil melihat data perumahan B.</span></li>
-                <li style="font-size: 14.5px;"><span class="check-dot" style="width:20px;height:20px;font-size:11px;">✓</span><span><strong>Proteksi Hak Akses Ketat:</strong> Warga hanya bisa melihat bukti/tagihan miliknya sendiri dan tidak bisa memanipulasi status lunas.</span></li>
-                <li style="font-size: 14.5px;"><span class="check-dot" style="width:20px;height:20px;font-size:11px;">✓</span><span><strong>Penyimpanan Aman:</strong> Bukti transfer dan dokumen PDF surat diakses lewat tautan bertanda tangan (signed URL) sementara.</span></li>
+              <ul class="role-perms">
+                <li>Review, setujui / tolak bukti iuran</li>
+                <li>Catat pemasukan &amp; pengeluaran kas</li>
+                <li>Atur rekening &amp; nominal iuran RT</li>
               </ul>
             </div>
 
-            <div class="card-white">
-              <h3 style="font-size: 19px; margin-bottom: 14px; display: flex; align-items: center; gap: 10px;">
-                <span class="icon-box icon-blue" style="width: 36px; height: 36px; margin-bottom: 0;">🚀</span>
-                Opsi Penerapan Fleksibel
-              </h3>
-              <div style="display: flex; flex-direction: column; gap: 14px;">
-                <div style="background: var(--blue-bg); border: 1px solid #BFDBFE; border-radius: 12px; padding: 14px 16px;">
-                  <div style="font-size: 14.5px; font-weight: 800; color: #1E3A8A; margin-bottom: 4px;">1. Siap Pakai (Cloud Bersama)</div>
-                  <p style="font-size: 13.5px; color: #1E40AF; line-height: 1.5;">Langsung aktif dengan tautan khusus perumahan (<code>?p=nama-perumahan</code>). Biaya paling hemat, tanpa pusing urus server.</p>
-                </div>
-
-                <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;">
-                  <div style="font-size: 14.5px; font-weight: 800; color: var(--text); margin-bottom: 4px;">2. Domain &amp; Branding Sendiri (White-Label)</div>
-                  <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.5;">Cocok untuk perumahan besar atau pengembang yang menginginkan nama merek, logo, dan domain tersendiri.</p>
-                </div>
-
-                <div style="font-size: 12.5px; color: var(--text-soft); padding-top: 2px;">
-                  <strong>Teknologi Modern:</strong> React 19 · TypeScript · Tailwind CSS · Supabase (Auth, Postgres RLS, Storage, Edge Functions).
-                </div>
+            <div class="role-card" style="border-top: 4px solid var(--accent);">
+              <div class="role-head">
+                <span class="role-name">Sekretaris</span>
+                <span class="badge badge-indigo">Administrasi</span>
               </div>
+              <ul class="role-perms">
+                <li>Verifikasi pendaftaran warga baru</li>
+                <li>Kelola Master Data Warga &amp; blok rumah</li>
+                <li>Proses surat warga &amp; unggah PDF</li>
+              </ul>
+            </div>
+
+            <div class="role-card" style="border-top: 4px solid var(--amber);">
+              <div class="role-head">
+                <span class="role-name">Humas</span>
+                <span class="badge badge-amber">Komunikasi</span>
+              </div>
+              <ul class="role-perms">
+                <li>Buat &amp; terbitkan pengumuman warga</li>
+                <li>Generate poster pakai AI Flyer</li>
+                <li>Unggah flyer manual sesuai kategori</li>
+              </ul>
+            </div>
+
+            <div class="role-card" style="border-top: 4px solid #0EA5E9;">
+              <div class="role-head">
+                <span class="role-name">Pengelola IPL</span>
+                <span class="badge badge-sky">Estate / Multi-RW</span>
+              </div>
+              <ul class="role-perms">
+                <li>Atur daftar RW &amp; tarif per tipe rumah</li>
+                <li>Generate tagihan IPL bulanan 1 klik</li>
+                <li>Verifikasi lunas / bebaskan tagihan IPL</li>
+              </ul>
+            </div>
+
+            <div class="role-card" style="border-top: 4px solid #64748B;">
+              <div class="role-head">
+                <span class="role-name">Warga</span>
+                <span class="badge badge-slate">Penghuni</span>
+              </div>
+              <ul class="role-perms">
+                <li>Bayar iuran, unggah bukti &amp; cek status</li>
+                <li>Pantau kas publik &amp; ajukan surat online</li>
+                <li>Baca pengumuman &amp; diskusi di Thread</li>
+              </ul>
+            </div>
+          </div>
+
+          <div style="margin-top: 14px; background: #0F172A; color: #F8FAFC; border-radius: 12px; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+            <div style="font-size: 13px; line-height: 1.4;">
+              <strong style="color: #93C5FD;">+ Role Platform: Super Admin</strong> — Khusus pengelola sistem untuk menambah perumahan baru (multi-tenant), mengatur status langganan, dan mengelola kode undangan lintas perumahan.
+            </div>
+            <span style="background: rgba(59,130,246,0.22); color: #BFDBFE; padding: 5px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap;">7 Role Total</span>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Terang — Kas RT yang terang</span>
+          <span>05 / 07</span>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════ -->
+      <!-- SLIDE 6: CARA MULAI & KEAMANAN                      -->
+      <!-- ═══════════════════════════════════════════════════ -->
+      <section class="slide" data-title="Cara Mulai Cepat & Keamanan Data">
+        <div class="slide-header">
+          <span class="eyebrow">Implementasi &amp; Keamanan</span>
+          <span class="brand-mini">Terang</span>
+        </div>
+
+        <h2 class="slide-title">Siap dipakai dalam 10 menit, dengan data terisolasi aman.</h2>
+        <p class="slide-subtitle">Warga mendaftar mandiri pakai kode undangan, tanpa perlu pengurus menginput ratusan data manual.</p>
+
+        <div class="slide-body">
+          <div class="grid-4" style="margin-bottom: 22px;">
+            <div class="card-white">
+              <span class="step-num">1</span>
+              <h3>Setup Perumahan</h3>
+              <p>Siapkan profil RT/perumahan, blok rumah, rekening, &amp; akun Ketua RT.</p>
+            </div>
+            <div class="card-white">
+              <span class="step-num">2</span>
+              <h3>Sebar Kode Undangan</h3>
+              <p>Bagikan kode unik (mis. <strong>GRIYA2026</strong>) atau tautan ke grup WA warga.</p>
+            </div>
+            <div class="card-white">
+              <span class="step-num">3</span>
+              <h3>Warga Daftar Mandiri</h3>
+              <p>Warga buka link di browser HP, pilih blok &amp; nomor rumah otomatis.</p>
+            </div>
+            <div class="card-white">
+              <span class="step-num">4</span>
+              <h3>Verifikasi &amp; Aktif</h3>
+              <p>Sekretaris/Ketua RT menyetujui pendaftaran — langsung siap digunakan!</p>
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap: 18px;">
+            <div class="card" style="background: var(--blue-bg); border-color: #BFDBFE;">
+              <h3 style="color: #1E3A8A; font-size: 16px;">🔒 Isolasi Data per Perumahan (Multi-Tenant RLS)</h3>
+              <p style="color: #1E40AF;">Setiap data dikunci di level database (PostgreSQL Row-Level Security). Data warga &amp; kas perumahan A tidak mungkin terbaca oleh perumahan B.</p>
+            </div>
+            <div class="card" style="background: var(--surface);">
+              <h3 style="font-size: 16px;">🌐 Fleksibel: Cloud Bersama atau White-Label</h3>
+              <p>Bisa langsung pakai tautan khusus (<code>?p=slug</code>) untuk hemat biaya, atau pakai domain &amp; branding perumahan sendiri.</p>
             </div>
           </div>
         </div>
 
         <div class="slide-footer">
           <span>Terang — Kas RT yang terang</span>
-          <span>11 / 12</span>
+          <span>06 / 07</span>
         </div>
       </section>
 
       <!-- ═══════════════════════════════════════════════════ -->
-      <!-- SLIDE 12: PENUTUP & AJAKAN DEMO (CTA)               -->
+      <!-- SLIDE 7: PENUTUP & AJAKAN DEMO                      -->
       <!-- ═══════════════════════════════════════════════════ -->
-      <section class="slide slide-hero" data-title="Saatnya Membuat Kas RT Lebih Terang">
+      <section class="slide slide-hero" data-title="Saatnya Kas RT Lebih Terang">
         <div class="slide-header">
           <span class="eyebrow">Langkah Selanjutnya</span>
           <span class="brand-mini">Terang</span>
         </div>
 
         <div class="slide-body" style="align-items: center; text-align: center;">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="74" height="74" style="border-radius: 18px; margin-bottom: 22px; box-shadow: 0 14px 36px rgba(59,130,246,0.45);">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="72" height="72" style="border-radius: 18px; margin-bottom: 20px; box-shadow: 0 14px 36px rgba(59,130,246,0.45);">
             <defs>
               <linearGradient id="gEnd" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0" stop-color="#3B82F6"/>
@@ -1522,49 +994,49 @@
             <rect width="512" height="512" fill="#fff" mask="url(#mEnd)"/>
           </svg>
 
-          <h2 style="font-size: 44px; font-weight: 800; line-height: 1.18; letter-spacing: -0.025em; max-width: 820px; margin-bottom: 16px;">
+          <h2 style="font-size: 42px; font-weight: 800; line-height: 1.18; letter-spacing: -0.025em; max-width: 800px; margin-bottom: 14px;">
             Saatnya Pengelolaan RT &amp; Perumahan Jadi Lebih <span style="color: #60A5FA;">Terang</span>.
           </h2>
-          <p style="font-size: 19px; color: #CBD5E1; max-width: 680px; line-height: 1.55; margin-bottom: 34px;">
-            Kurangi kerja manual pengurus, tingkatkan transparansi kas, dan berikan layanan modern yang dibanggakan warga.
+          <p style="font-size: 18px; color: #CBD5E1; max-width: 640px; line-height: 1.55; margin-bottom: 32px;">
+            Kerja pengurus lebih ringan, kas lebih transparan, warga lebih tenang.
           </p>
 
-          <div class="grid-3" style="width: 100%; max-width: 900px; text-align: left; gap: 18px;">
-            <div style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; padding: 20px;">
-              <div style="font-size: 13px; font-weight: 700; color: #93C5FD; margin-bottom: 6px;">01 · DEMO LANGSUNG</div>
-              <div style="font-size: 15px; font-weight: 700; color: #FFFFFF; margin-bottom: 4px;">Coba Alur Warga &amp; Pengurus</div>
-              <div style="font-size: 13px; color: #94A3B8;">Simulasi bayar iuran, verifikasi bendahara, hingga cetak laporan kas.</div>
+          <div class="grid-3" style="width: 100%; max-width: 880px; text-align: left;">
+            <div style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; padding: 18px 20px;">
+              <div style="font-size: 12.5px; font-weight: 700; color: #93C5FD; margin-bottom: 6px;">01 · DEMO LANGSUNG</div>
+              <div style="font-size: 15px; font-weight: 700; color: #FFFFFF; margin-bottom: 4px;">Simulasi Alur Lengkap</div>
+              <div style="font-size: 13px; color: #94A3B8;">Lihat langsung tampilan warga, bendahara, sekretaris, humas, &amp; pengelola IPL.</div>
             </div>
 
-            <div style="background: rgba(59,130,246,0.2); border: 1px solid rgba(147,197,253,0.4); border-radius: 16px; padding: 20px;">
-              <div style="font-size: 13px; font-weight: 700; color: #BFDBFE; margin-bottom: 6px;">02 · UJI COBA GRATIS</div>
-              <div style="font-size: 15px; font-weight: 700; color: #FFFFFF; margin-bottom: 4px;">Pilot Project di RT Anda</div>
-              <div style="font-size: 13px; color: #DBEAFE;">Aktifkan perumahan Anda dalam mode trial &amp; rasakan manfaatnya bersama warga.</div>
+            <div style="background: rgba(59,130,246,0.2); border: 1px solid rgba(147,197,253,0.4); border-radius: 16px; padding: 18px 20px;">
+              <div style="font-size: 12.5px; font-weight: 700; color: #BFDBFE; margin-bottom: 6px;">02 · UJI COBA GRATIS</div>
+              <div style="font-size: 15px; font-weight: 700; color: #FFFFFF; margin-bottom: 4px;">Pilot di Lingkungan Anda</div>
+              <div style="font-size: 13px; color: #DBEAFE;">Aktifkan mode trial untuk RT/perumahan Anda dan rasakan kemudahannya.</div>
             </div>
 
-            <div style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; padding: 20px;">
-              <div style="font-size: 13px; font-weight: 700; color: #6EE7B7; margin-bottom: 6px;">03 · PENDAMPINGAN</div>
+            <div style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; padding: 18px 20px;">
+              <div style="font-size: 12.5px; font-weight: 700; color: #6EE7B7; margin-bottom: 6px;">03 · PENDAMPINGAN</div>
               <div style="font-size: 15px; font-weight: 700; color: #FFFFFF; margin-bottom: 4px;">Bantuan Setup Awal</div>
-              <div style="font-size: 13px; color: #94A3B8;">Kami bantu impor daftar blok rumah, akun pengurus, dan panduan sosialisasi warga.</div>
+              <div style="font-size: 13px; color: #94A3B8;">Dibantu siapkan blok rumah, akun pengurus, hingga panduan sosialisasi warga.</div>
             </div>
           </div>
         </div>
 
         <div class="slide-footer">
           <span>Terima Kasih · Terang — Kas RT yang terang</span>
-          <span>12 / 12</span>
+          <span>07 / 07</span>
         </div>
       </section>
 
     </div>
   </div>
 
-  <!-- ─── Floating Controls Bar ─── -->
+  <!-- Controls -->
   <div class="controls-bar" role="navigation" aria-label="Navigasi Presentasi">
     <button class="ctrl-btn" id="prevBtn" title="Slide Sebelumnya (←)">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
     </button>
-    <span class="slide-counter" id="slideCounter">1 / 12</span>
+    <span class="slide-counter" id="slideCounter">1 / 7</span>
     <button class="ctrl-btn" id="nextBtn" title="Slide Berikutnya (→ / Spasi)">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
     </button>
@@ -1582,12 +1054,12 @@
     </button>
   </div>
 
-  <!-- ─── Overview Modal ─── -->
+  <!-- Overview -->
   <div class="overview-overlay" id="overviewOverlay">
     <div class="overview-header">
       <div>
         <h2 style="font-size: 22px; font-weight: 800;">Daftar Slide Presentasi Terang</h2>
-        <p style="font-size: 13.5px; color: #94A3B8; margin-top: 2px;">Klik slide mana saja untuk melompat langsung (atau tekan Esc untuk menutup).</p>
+        <p style="font-size: 13.5px; color: #94A3B8; margin-top: 2px;">Klik slide untuk melompat langsung (Esc untuk menutup).</p>
       </div>
       <button class="ctrl-btn" id="closeOverviewBtn" style="background: rgba(255,255,255,0.12); padding: 0 16px;">Tutup ✕</button>
     </div>
@@ -1640,11 +1112,8 @@
         if (index < 0 || index >= total) return;
         slides.forEach((s, i) => {
           s.classList.remove('active', 'prev-exit');
-          if (i === index) {
-            s.classList.add('active');
-          } else if (i < index) {
-            s.classList.add('prev-exit');
-          }
+          if (i === index) s.classList.add('active');
+          else if (i < index) s.classList.add('prev-exit');
         });
         current = index;
         counter.textContent = `${current + 1} / ${total}`;
@@ -1661,70 +1130,38 @@
         renderOverview();
         overviewOverlay.classList.toggle('open');
       });
-
-      closeOverviewBtn.addEventListener('click', () => {
-        overviewOverlay.classList.remove('open');
-      });
+      closeOverviewBtn.addEventListener('click', () => overviewOverlay.classList.remove('open'));
 
       fullscreenBtn.addEventListener('click', () => {
-        if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen?.();
-        } else {
-          document.exitFullscreen?.();
-        }
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
       });
 
       printBtn.addEventListener('click', () => window.print());
 
       window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          overviewOverlay.classList.remove('open');
-          return;
-        }
+        if (e.key === 'Escape') { overviewOverlay.classList.remove('open'); return; }
         if (overviewOverlay.classList.contains('open')) return;
-
-        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
-          e.preventDefault();
-          goTo(current + 1);
-        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-          e.preventDefault();
-          goTo(current - 1);
-        } else if (e.key === 'Home') {
-          e.preventDefault();
-          goTo(0);
-        } else if (e.key === 'End') {
-          e.preventDefault();
-          goTo(total - 1);
-        } else if (e.key === 'o' || e.key === 'O') {
-          renderOverview();
-          overviewOverlay.classList.toggle('open');
-        } else if (e.key === 'f' || e.key === 'F') {
-          fullscreenBtn.click();
-        }
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); goTo(current + 1); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goTo(current - 1); }
+        else if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+        else if (e.key === 'End') { e.preventDefault(); goTo(total - 1); }
+        else if (e.key === 'o' || e.key === 'O') { renderOverview(); overviewOverlay.classList.toggle('open'); }
+        else if (e.key === 'f' || e.key === 'F') { fullscreenBtn.click(); }
       });
 
-      // Touch swipe support
       let touchStartX = 0;
-      window.addEventListener('touchstart', (e) => {
-        touchStartX = e.changedTouches[0].screenX;
-      }, { passive: true });
+      window.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
       window.addEventListener('touchend', (e) => {
         const diff = e.changedTouches[0].screenX - touchStartX;
-        if (Math.abs(diff) > 50) {
-          if (diff < 0) goTo(current + 1);
-          else goTo(current - 1);
-        }
+        if (Math.abs(diff) > 50) goTo(diff < 0 ? current + 1 : current - 1);
       }, { passive: true });
 
       window.addEventListener('resize', scaleStage);
       scaleStage();
 
       const hashNum = parseInt(location.hash.replace('#', ''), 10);
-      if (!isNaN(hashNum) && hashNum >= 1 && hashNum <= total) {
-        goTo(hashNum - 1);
-      } else {
-        goTo(0);
-      }
+      goTo(!isNaN(hashNum) && hashNum >= 1 && hashNum <= total ? hashNum - 1 : 0);
     })();
   </script>
 </body>
