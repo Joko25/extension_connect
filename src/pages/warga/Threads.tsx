@@ -16,8 +16,9 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 
-const KATEGORI_LIST = ['umum', 'informasi', 'diskusi', 'keluhan', 'lainnya']
+const KATEGORI_LIST = ['security', 'umum', 'informasi', 'diskusi', 'keluhan', 'lainnya']
 const KATEGORI_LABELS: Record<string, string> = {
+  security: 'Laporan Security',
   umum: 'Umum',
   informasi: 'Informasi',
   diskusi: 'Diskusi',
@@ -27,8 +28,10 @@ const KATEGORI_LABELS: Record<string, string> = {
 
 export default function Threads() {
   const { profile } = useAuth()
+  const isSecurity = profile?.role === 'security'
   const [konten, setKonten] = useState('')
-  const [kategori, setKategori] = useState('umum')
+  const [kategori, setKategori] = useState(isSecurity ? 'security' : 'umum')
+  const [filterKategori, setFilterKategori] = useState<string>('all')
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -38,6 +41,9 @@ export default function Threads() {
   const deleteThread = useDeleteThread()
 
   const myProfileId = profile?.id
+  const filteredThreads = filterKategori === 'all'
+    ? threads
+    : threads.filter((t) => (t.kategori || 'umum') === filterKategori)
 
   function handleSelectFile(file: File | undefined) {
     if (!file) return
@@ -198,6 +204,37 @@ export default function Threads() {
           </div>
         </div>
 
+        {/* Filter kategori */}
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setFilterKategori('all')}
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+              filterKategori === 'all'
+                ? 'bg-blue-600 text-white border-blue-600'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+            }`}
+          >
+            Semua
+          </button>
+          {KATEGORI_LIST.map((kat) => (
+            <button
+              key={kat}
+              type="button"
+              onClick={() => setFilterKategori(kat)}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                filterKategori === kat
+                  ? kat === 'security'
+                    ? 'bg-amber-600 text-white border-amber-600'
+                    : 'bg-blue-600 text-white border-blue-600'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+              }`}
+            >
+              {KATEGORI_LABELS[kat]}
+            </button>
+          ))}
+        </div>
+
         {/* Daftar thread */}
         <div className="space-y-4">
           {isLoading ? (
@@ -214,14 +251,18 @@ export default function Threads() {
                 <Skeleton className="h-3 w-2/3 bg-slate-50" />
               </div>
             ))
-          ) : threads.length === 0 ? (
+          ) : filteredThreads.length === 0 ? (
             <div className="text-center py-16">
               <MessageSquare className="w-12 h-12 text-slate-300 mx-auto mb-3" />
               <p className="text-slate-400">Belum ada postingan</p>
-              <p className="text-slate-300 text-sm mt-1">Jadilah warga pertama yang membuat thread</p>
+              <p className="text-slate-300 text-sm mt-1">
+                {filterKategori === 'security'
+                  ? 'Belum ada laporan security yang masuk'
+                  : 'Jadilah yang pertama membuat thread'}
+              </p>
             </div>
           ) : (
-            threads.map((thread) => (
+            filteredThreads.map((thread) => (
               <ThreadCard
                 key={thread.id}
                 thread={thread}

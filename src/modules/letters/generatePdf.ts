@@ -1,5 +1,5 @@
 import { jsPDF } from 'jspdf'
-import { loadLetterAssetDataUrl } from './config'
+import { loadLetterAssetDataUrl, type LoadedLetterImage } from './config'
 import {
   buildLetterContent,
   formatTanggalIndonesia,
@@ -15,10 +15,29 @@ export interface GenerateLetterPdfOptions extends LetterRenderInput {
   butuhRw?: boolean
 }
 
-function getImageFormat(dataUrl: string): 'PNG' | 'JPEG' {
-  return dataUrl.startsWith('data:image/jpeg') || dataUrl.startsWith('data:image/jpg')
-    ? 'JPEG'
-    : 'PNG'
+/** Hitung ukuran proporsional agar gambar pas di dalam kotak maxW x maxH */
+function fitBox(img: LoadedLetterImage, maxW: number, maxH: number) {
+  const ratio = Math.min(maxW / img.width, maxH / img.height)
+  const w = img.width * ratio
+  const h = img.height * ratio
+  return { w, h, offsetX: (maxW - w) / 2, offsetY: (maxH - h) / 2 }
+}
+
+function drawFittedImage(
+  doc: jsPDF,
+  img: LoadedLetterImage | null,
+  x: number,
+  y: number,
+  maxW: number,
+  maxH: number
+) {
+  if (!img) return
+  try {
+    const { w, h, offsetX, offsetY } = fitBox(img, maxW, maxH)
+    doc.addImage(img.dataUrl, 'PNG', x + offsetX, y + offsetY, w, h, undefined, 'FAST')
+  } catch (err) {
+    console.error('Gagal menggambar aset di PDF:', err)
+  }
 }
 
 /**
@@ -55,17 +74,8 @@ export async function generateLetterPdfBlob(
   let y = 14
 
   // ─── 1. KOP SURAT ──────────────────────────────────────────
-  if (logoKab) {
-    try {
-      doc.addImage(logoKab, getImageFormat(logoKab), marginX, y, 22, 22, undefined, 'FAST')
-    } catch { /* abaikan gambar rusak */ }
-  }
-
-  if (logoPerum) {
-    try {
-      doc.addImage(logoPerum, getImageFormat(logoPerum), pageWidth - marginX - 28, y, 28, 22, undefined, 'FAST')
-    } catch { /* abaikan gambar rusak */ }
-  }
+  drawFittedImage(doc, logoKab, marginX, y, 24, 22)
+  drawFittedImage(doc, logoPerum, pageWidth - marginX - 30, y, 30, 22)
 
   const centerX = pageWidth / 2
   doc.setTextColor(15, 23, 42)
@@ -228,29 +238,13 @@ export async function generateLetterPdfBlob(
   }
 
   // Overlay Stempel & TTD RT (muncul setelah approve RT)
-  if (stempelRt) {
-    try {
-      doc.addImage(stempelRt, getImageFormat(stempelRt), leftCenterX - 24, sigTopY + 3, 44, 19, undefined, 'FAST')
-    } catch { /* ignore */ }
-  }
-  if (ttdRt) {
-    try {
-      doc.addImage(ttdRt, getImageFormat(ttdRt), leftCenterX - 18, sigTopY + 2, 36, 20, undefined, 'FAST')
-    } catch { /* ignore */ }
-  }
+  drawFittedImage(doc, stempelRt, leftCenterX - 24, sigTopY + 3, 46, 20)
+  drawFittedImage(doc, ttdRt, leftCenterX - 18, sigTopY + 2, 36, 20)
 
   // Overlay Stempel & TTD RW (muncul setelah approve RW)
   if (butuhRw) {
-    if (stempelRw) {
-      try {
-        doc.addImage(stempelRw, getImageFormat(stempelRw), rightCenterX - 24, sigTopY + 3, 44, 19, undefined, 'FAST')
-      } catch { /* ignore */ }
-    }
-    if (ttdRw) {
-      try {
-        doc.addImage(ttdRw, getImageFormat(ttdRw), rightCenterX - 18, sigTopY + 2, 36, 20, undefined, 'FAST')
-      } catch { /* ignore */ }
-    }
+    drawFittedImage(doc, stempelRw, rightCenterX - 24, sigTopY + 3, 46, 20)
+    drawFittedImage(doc, ttdRw, rightCenterX - 18, sigTopY + 2, 36, 20)
   }
 
   const nameY = sigTopY + 26

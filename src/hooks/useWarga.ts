@@ -4,21 +4,33 @@ import type { Profile, House, Role, StatusWarga, HouseWithProfile } from '@/type
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
+export type HouseSummary = Pick<
+  House,
+  'id' | 'blok_rumah' | 'no_rumah' | 'status_tinggal' | 'nama_pemilik' | 'no_hp_pemilik'
+>
+
 export interface ProfileWithHouse extends Profile {
-  house: Pick<House, 'id' | 'blok_rumah' | 'no_rumah' | 'status_tinggal'> | null
+  house: HouseSummary | null
+  houses: HouseSummary[]
 }
 
 /**
- * PostgREST mengembalikan embed `house` sebagai array (karena profile_id
- * tidak UNIQUE di houses). Normalisasi ke satu objek (atau null).
+ * PostgREST mengembalikan embed `house` sebagai array (karena 1 warga bisa
+ * memiliki/menempati beberapa rumah). Simpan seluruh daftar di `houses` dan
+ * tetap sediakan `house` (elemen pertama) untuk kompatibilitas.
  */
 function collapseHouse<T extends { house?: unknown }>(
   row: T
 ): T & {
-  house: Pick<House, 'id' | 'blok_rumah' | 'no_rumah' | 'status_tinggal'> | null
+  house: HouseSummary | null
+  houses: HouseSummary[]
 } {
-  const h = Array.isArray(row.house) ? row.house[0] : (row.house ?? null)
-  return { ...row, house: (h as ProfileWithHouse['house']) ?? null }
+  const list: HouseSummary[] = Array.isArray(row.house)
+    ? (row.house as HouseSummary[])
+    : row.house
+      ? [row.house as HouseSummary]
+      : []
+  return { ...row, house: list[0] ?? null, houses: list }
 }
 
 export interface WargaFilters {
@@ -55,7 +67,9 @@ export function useWargaList(filters: WargaFilters = {}) {
             id,
             blok_rumah,
             no_rumah,
-            status_tinggal
+            status_tinggal,
+            nama_pemilik,
+            no_hp_pemilik
           )
         `)
         .order('nama_lengkap', { ascending: true })
@@ -78,14 +92,18 @@ export function useWargaList(filters: WargaFilters = {}) {
 
       let result = ((data ?? []) as ProfileWithHouse[]).map(collapseHouse)
 
-      // Filter blok rumah (client-side karena nested relation)
+      // Filter blok rumah (cek semua rumah milik warga)
       if (filters.blokRumah) {
-        result = result.filter((w) => w.house?.blok_rumah === filters.blokRumah)
+        result = result.filter((w) =>
+          w.houses.some((h) => h.blok_rumah === filters.blokRumah)
+        )
       }
 
-      // Filter status tinggal
+      // Filter status tinggal (cek semua rumah milik warga)
       if (filters.statusTinggal) {
-        result = result.filter((w) => w.house?.status_tinggal === filters.statusTinggal)
+        result = result.filter((w) =>
+          w.houses.some((h) => h.status_tinggal === filters.statusTinggal)
+        )
       }
 
       return result
@@ -109,7 +127,9 @@ export function useWargaDetail(profileId: string | null) {
             id,
             blok_rumah,
             no_rumah,
-            status_tinggal
+            status_tinggal,
+            nama_pemilik,
+            no_hp_pemilik
           )
         `)
         .eq('id', profileId!)
@@ -298,14 +318,18 @@ export function useUpdateWargaHouse() {
       blokRumah,
       noRumah,
       statusTinggal,
+      namaPemilik,
+      noHpPemilik,
     }: {
       profileId: string
       oldHouseId?: string | null
       blokRumah: string
       noRumah: string
       statusTinggal: 'tetap' | 'kontrak'
+      namaPemilik?: string | null
+      noHpPemilik?: string | null
     }) => {
-      // 1. Lepas rumah lama milik warga (jika ada)
+      // 1. Lepas rumah lama (hanya jika mode ganti, bukan tambah rumah baru)
       if (oldHouseId) {
         const { error: clearError } = await supabase
           .from('houses')
@@ -313,6 +337,17 @@ export function useUpdateWargaHouse() {
           .eq('id', oldHouseId)
         if (clearError) throw new Error(clearError.message)
       }
+
+      const ownerFields =
+        statusTinggal === 'kontrak'
+          ? {
+              nama_pemilik: namaPemilik?.trim() || null,
+              no_hp_pemilik: noHpPemilik?.trim() || null,
+            }
+          : {
+              nama_pemilik: null,
+              no_hp_pemilik: null,
+            }
 
       // 2. Cari rumah target (blok + no)
       const { data: existing, error: findError } = await supabase
@@ -326,7 +361,11 @@ export function useUpdateWargaHouse() {
       if (existing) {
         const { error } = await supabase
           .from('houses')
-          .update({ profile_id: profileId, status_tinggal: statusTinggal })
+          .update({
+            profile_id: profileId,
+            status_tinggal: statusTinggal,
+            ...ownerFields,
+          })
           .eq('id', existing.id)
         if (error) throw new Error(error.message)
       } else {
@@ -335,9 +374,30 @@ export function useUpdateWargaHouse() {
           no_rumah: noRumah,
           status_tinggal: statusTinggal,
           profile_id: profileId,
+          ...ownerFields,
         })
         if (error) throw new Error(error.message)
       }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: wargaKeys.all })
+      qc.invalidateQueries({ queryKey: ['houses'] })
+    },
+  })
+}
+
+/**
+ * Lepas satu rumah dari profil warga (berguna saat warga punya multi-rumah)
+ */
+export function useUnlinkWargaHouse() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (houseId: string) => {
+      const { error } = await supabase
+        .from('houses')
+        .update({ profile_id: null, nama_pemilik: null, no_hp_pemilik: null })
+        .eq('id', houseId)
+      if (error) throw new Error(error.message)
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: wargaKeys.all })
@@ -482,6 +542,55 @@ export function useAddWargaManual() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: wargaKeys.all })
       qc.invalidateQueries({ queryKey: ['houses'] })
+    },
+  })
+}
+
+export interface AddSecurityManualPayload {
+  email: string
+  password: string
+  nama_lengkap: string
+  nik: string
+  no_hp?: string
+}
+
+/**
+ * Tambah akun Petugas Security oleh admin (sekretaris/ketua_rt).
+ * Tidak perlu menautkan blok/no rumah dan otomatis set role = 'security'.
+ */
+export function useAddSecurityManual() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (payload: AddSecurityManualPayload) => {
+      const { data: { session } } = await supabase.auth.getSession()
+      const token = session?.access_token
+
+      const { data: created, error: fnError } = await supabase.functions.invoke('create-warga', {
+        method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        body: {
+          email: payload.email,
+          password: payload.password,
+          nama_lengkap: payload.nama_lengkap,
+          nik: payload.nik,
+          no_kk: payload.nik, // isi otomatis karena security tidak wajib input KK
+          no_hp: payload.no_hp ?? '',
+        },
+      })
+
+      if (fnError) throw new Error(fnError.message)
+      if (!created?.profileId) throw new Error('Gagal membuat akun security')
+
+      const profileId = created.profileId as string
+      const { error: roleErr } = await supabase
+        .from('profiles')
+        .update({ role: 'security' })
+        .eq('id', profileId)
+
+      if (roleErr) throw new Error(`Akun dibuat, namun gagal mengatur role security: ${roleErr.message}`)
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: wargaKeys.all })
     },
   })
 }

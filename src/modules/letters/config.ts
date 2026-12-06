@@ -120,21 +120,49 @@ export async function getLetterAssetSignedUrl(path: string | null | undefined): 
   return data.signedUrl
 }
 
-/** Konversi gambar dari path storage menjadi Data URL untuk disematkan ke jsPDF */
-export async function loadLetterAssetDataUrl(path: string | null | undefined): Promise<string | null> {
+export interface LoadedLetterImage {
+  dataUrl: string
+  width: number
+  height: number
+}
+
+/**
+ * Muat gambar dari path storage dan konversi lewat canvas menjadi PNG Data URL
+ * beserta rasio aslinya — agar PNG/JPG/WebP semua 100% didukung jsPDF tanpa gepeng.
+ */
+export async function loadLetterAssetDataUrl(
+  path: string | null | undefined
+): Promise<LoadedLetterImage | null> {
   const url = await getLetterAssetSignedUrl(path)
   if (!url) return null
   try {
     const res = await fetch(url)
     if (!res.ok) return null
     const blob = await res.blob()
-    return await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onloadend = () => resolve(String(reader.result))
-      reader.onerror = reject
-      reader.readAsDataURL(blob)
-    })
-  } catch {
+    const objectUrl = URL.createObjectURL(blob)
+    try {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image()
+        el.onload = () => resolve(el)
+        el.onerror = reject
+        el.src = objectUrl
+      })
+      const canvas = document.createElement('canvas')
+      canvas.width = img.naturalWidth || 300
+      canvas.height = img.naturalHeight || 300
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return null
+      ctx.drawImage(img, 0, 0)
+      return {
+        dataUrl: canvas.toDataURL('image/png'),
+        width: canvas.width,
+        height: canvas.height,
+      }
+    } finally {
+      URL.revokeObjectURL(objectUrl)
+    }
+  } catch (err) {
+    console.error('Gagal memuat aset surat:', path, err)
     return null
   }
 }

@@ -276,6 +276,55 @@ export function useApproveLetterRw() {
   })
 }
 
+/**
+ * Generate ulang PDF untuk surat yang sudah di-approve (RT / Final)
+ * tanpa perlu membuat permohonan surat baru — berguna setelah update logo/kop/TTD/stempel.
+ */
+export function useRegenerateLetterPdf() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({
+      letter,
+      config,
+    }: {
+      letter: LetterWithProfile
+      config: SuratConfig
+    }) => {
+      const showRtSignature = letter.status === 'approved_rt' || letter.status === 'approved'
+      const showRwSignature = letter.status === 'approved' && letter.butuh_rw !== false
+      const tanggalSurat = letter.rt_approved_at ? new Date(letter.rt_approved_at) : new Date(letter.created_at)
+
+      const blob = await generateLetterPdfBlob({
+        jenisSurat: letter.jenis_surat,
+        keterangan: letter.keterangan,
+        nomorSurat: letter.nomor_surat || '',
+        tanggalSurat,
+        namaWarga: letter.profile.nama_lengkap,
+        nikWarga: letter.profile.nik,
+        data: letter.data_surat ?? {},
+        config,
+        showRtSignature,
+        showRwSignature,
+        butuhRw: letter.butuh_rw !== false,
+      })
+
+      const pdfPath = `${letter.profile.user_id}/${letter.id}.pdf`
+      const { error: upErr } = await supabase.storage
+        .from(GENERATED_PDF_BUCKET)
+        .upload(pdfPath, blob, { upsert: true, contentType: 'application/pdf' })
+      if (upErr) throw new Error(`Gagal mengunggah PDF ulang: ${upErr.message}`)
+
+      if (!letter.pdf_url) {
+        await supabase.from('letters').update({ pdf_url: pdfPath }).eq('id', letter.id)
+      }
+      return { pdfPath }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: letterKeys.all })
+    },
+  })
+}
+
 export function useUpdateLetterStatus() {
   const qc = useQueryClient()
   return useMutation({

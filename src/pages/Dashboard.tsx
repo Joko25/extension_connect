@@ -20,6 +20,7 @@ const ROLE_LABELS: Record<Role, string> = {
   humas: 'Humas',
   ketua_rt: 'Ketua RT',
   ketua_rw: 'Ketua RW',
+  security: 'Security',
   super_admin: 'Super Admin',
 }
 
@@ -30,6 +31,7 @@ const ROLE_BADGE: Record<Role, string> = {
   humas: 'bg-purple-50 text-purple-700 border-purple-200',
   ketua_rt: 'bg-amber-50 text-amber-700 border-amber-200',
   ketua_rw: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  security: 'bg-orange-50 text-orange-700 border-orange-200',
   super_admin: 'bg-slate-900 text-white border-slate-900',
 }
 

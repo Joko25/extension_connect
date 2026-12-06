@@ -36,6 +36,7 @@ const ROLE_LABELS: Record<Role, string> = {
   humas: 'Humas',
   ketua_rt: 'Ketua RT',
   ketua_rw: 'Ketua RW',
+  security: 'Security',
   super_admin: 'Super Admin',
 }
 
@@ -46,6 +47,7 @@ const ROLE_BADGE: Record<Role, string> = {
   humas: 'bg-purple-50 text-purple-700 border-purple-200',
   ketua_rt: 'bg-amber-50 text-amber-700 border-amber-200',
   ketua_rw: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  security: 'bg-orange-50 text-orange-700 border-orange-200',
   super_admin: 'bg-slate-900 text-white border-slate-900',
 }
 
@@ -65,19 +67,20 @@ interface MenuSection {
   roles?: Role[]
 }
 
-const ALL_ROLES: Role[] = ['warga', 'bendahara', 'sekretaris', 'humas', 'ketua_rt', 'ketua_rw']
+const ALL_ROLES: Role[] = ['warga', 'bendahara', 'sekretaris', 'humas', 'ketua_rt', 'ketua_rw', 'security']
+const WARGA_DAN_PENGURUS: Role[] = ['warga', 'bendahara', 'sekretaris', 'humas', 'ketua_rt', 'ketua_rw']
 
 const MENU_SECTIONS: MenuSection[] = [
   {
     title: 'Utama',
     items: [
       { to: '/', label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
-      { to: '/cashflow/warga', label: 'Cashflow Warga', icon: <Wallet className="w-4 h-4" /> },
-      { to: '/cashflow/public', label: 'Cashflow RT', icon: <Wallet className="w-4 h-4" /> },
+      { to: '/cashflow/warga', label: 'Cashflow Warga', icon: <Wallet className="w-4 h-4" />, roles: WARGA_DAN_PENGURUS },
+      { to: '/cashflow/public', label: 'Cashflow RT', icon: <Wallet className="w-4 h-4" />, roles: WARGA_DAN_PENGURUS },
       { to: '/cctv', label: 'Pantau CCTV', icon: <Cctv className="w-4 h-4" /> },
-      { to: '/bayar-iuran', label: 'Bayar Iuran', icon: <BadgeCheck className="w-4 h-4" /> },
-      { to: '/surat', label: 'Request Surat', icon: <FileText className="w-4 h-4" /> },
-      { to: '/threads', label: 'Thread Warga', icon: <MessageSquare className="w-4 h-4" /> },
+      { to: '/bayar-iuran', label: 'Bayar Iuran', icon: <BadgeCheck className="w-4 h-4" />, roles: WARGA_DAN_PENGURUS },
+      { to: '/surat', label: 'Request Surat', icon: <FileText className="w-4 h-4" />, roles: WARGA_DAN_PENGURUS },
+      { to: '/threads', label: 'Thread & Laporan', icon: <MessageSquare className="w-4 h-4" /> },
     ],
   },
   {

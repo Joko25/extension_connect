@@ -30,9 +30,11 @@ import {
   useUpdateWargaRole,
   useUpdateWargaStatus,
   useUpdateWargaHouse,
+  useUnlinkWargaHouse,
   useBlokRumahList,
   useWargaStats,
   useAddWargaManual,
+  useAddSecurityManual,
   type ProfileWithHouse,
 } from '@/hooks/useWarga'
 import type { Role, StatusTinggal } from '@/types/database.types'
@@ -50,6 +52,7 @@ const ROLE_LABELS: Record<Role, string> = {
   humas: 'Humas',
   ketua_rt: 'Ketua RT',
   ketua_rw: 'Ketua RW',
+  security: 'Security',
   super_admin: 'Super Admin',
 }
 
@@ -57,7 +60,7 @@ const ROLE_LABELS: Record<Role, string> = {
 type AssignableRole = Exclude<Role, 'super_admin'>
 
 const ASSIGNABLE_ROLES: AssignableRole[] = [
-  'warga', 'bendahara', 'sekretaris', 'humas', 'ketua_rt', 'ketua_rw',
+  'warga', 'bendahara', 'sekretaris', 'humas', 'ketua_rt', 'ketua_rw', 'security',
 ]
 
 const ROLE_BADGE_VARIANTS: Record<Role, string> = {
@@ -67,6 +70,7 @@ const ROLE_BADGE_VARIANTS: Record<Role, string> = {
   humas: 'bg-purple-50 text-purple-700 border-purple-200',
   ketua_rt: 'bg-amber-50 text-amber-700 border-amber-200',
   ketua_rw: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  security: 'bg-orange-50 text-orange-700 border-orange-200',
   super_admin: 'bg-slate-900 text-white border-slate-900',
 }
 
@@ -211,7 +215,7 @@ function ModalDetailWarga({
 // ─── Modal: Ubah Role ─────────────────────────────────────────────────────────
 
 const roleSchema = z.object({
-  role: z.enum(['warga', 'bendahara', 'sekretaris', 'humas', 'ketua_rt', 'ketua_rw']),
+  role: z.enum(['warga', 'bendahara', 'sekretaris', 'humas', 'ketua_rt', 'ketua_rw', 'security']),
 })
 
 function ModalUbahRole({
@@ -324,6 +328,8 @@ const houseSchema = z
     blok_rumah: z.string().min(1, 'Blok rumah wajib diisi'),
     no_rumah: z.string().min(1, 'Nomor rumah wajib diisi'),
     status_tinggal: z.enum(['tetap', 'kontrak']),
+    nama_pemilik: z.string().optional(),
+    no_hp_pemilik: z.string().optional(),
   })
   .superRefine((data, ctx) => {
     const blok = data.blok_rumah.toUpperCase()
@@ -348,6 +354,7 @@ function ModalEditRumah({
   onClose: () => void
 }) {
   const updateHouse = useUpdateWargaHouse()
+  const unlinkHouse = useUnlinkWargaHouse()
   const {
     register,
     handleSubmit,
@@ -358,29 +365,50 @@ function ModalEditRumah({
   } = useForm<HouseFormData>({
     resolver: zodResolver(houseSchema),
     defaultValues: {
-      blok_rumah: warga?.house?.blok_rumah ?? '',
-      no_rumah: warga?.house?.no_rumah ?? '',
-      status_tinggal: warga?.house?.status_tinggal ?? 'tetap',
+      blok_rumah: '',
+      no_rumah: '',
+      status_tinggal: 'tetap',
+      nama_pemilik: '',
+      no_hp_pemilik: '',
     },
   })
 
+  const statusTinggal = watch('status_tinggal')
 
   async function onSubmit(data: HouseFormData) {
     if (!warga) return
     try {
       await updateHouse.mutateAsync({
         profileId: warga.id,
-        oldHouseId: warga.house?.id ?? null,
+        oldHouseId: null, // tambah/tautkan rumah baru (mendukung multi-rumah per warga)
         blokRumah: data.blok_rumah.toUpperCase(),
         noRumah: data.no_rumah,
         statusTinggal: data.status_tinggal,
+        namaPemilik: data.nama_pemilik,
+        noHpPemilik: data.no_hp_pemilik,
       })
-      toast({ title: 'Data rumah diperbarui', description: `Blok ${data.blok_rumah.toUpperCase()}-${data.no_rumah}` })
-      onClose()
+      toast({
+        title: 'Rumah berhasil ditautkan',
+        description: `Blok ${data.blok_rumah.toUpperCase()}-${data.no_rumah} (${data.status_tinggal})`,
+      })
       reset()
+      onClose()
     } catch (err) {
       toast({
-        title: 'Gagal memperbarui data rumah',
+        title: 'Gagal menyimpan data rumah',
+        description: err instanceof Error ? err.message : 'Terjadi kesalahan',
+        variant: 'destructive',
+      })
+    }
+  }
+
+  async function handleUnlink(houseId: string, label: string) {
+    try {
+      await unlinkHouse.mutateAsync(houseId)
+      toast({ title: 'Rumah dilepas', description: `Blok ${label} telah dilepas dari profil ini.` })
+    } catch (err) {
+      toast({
+        title: 'Gagal melepas rumah',
         description: err instanceof Error ? err.message : 'Terjadi kesalahan',
         variant: 'destructive',
       })
@@ -391,18 +419,71 @@ function ModalEditRumah({
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) { onClose(); reset() } }}>
-      <DialogContent className="bg-white border-slate-200 text-slate-900 max-w-sm">
+      <DialogContent className="bg-white border-slate-200 text-slate-900 max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-slate-900">Edit Data Rumah</DialogTitle>
+          <DialogTitle className="text-slate-900">Kelola Rumah Warga</DialogTitle>
           <DialogDescription className="text-slate-500">
-            Perbarui informasi tempat tinggal <span className="text-slate-900 font-medium">{warga.nama_lengkap}</span>
+            Satu warga dapat memiliki atau menempati lebih dari satu rumah —{' '}
+            <span className="text-slate-900 font-medium">{warga.nama_lengkap}</span>
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
+        {/* Daftar rumah aktif */}
+        <div className="space-y-2">
+          <p className="text-xs font-semibold text-slate-700">
+            Rumah Terdaftar ({warga.houses.length})
+          </p>
+          {warga.houses.length === 0 ? (
+            <p className="text-xs text-slate-400 italic bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+              Belum ada rumah yang ditautkan.
+            </p>
+          ) : (
+            <div className="space-y-1.5">
+              {warga.houses.map((h) => (
+                <div
+                  key={h.id}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
+                >
+                  <div>
+                    <span className="font-semibold text-slate-900">
+                      Blok {h.blok_rumah}-{h.no_rumah}
+                    </span>{' '}
+                    <span
+                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-medium ${
+                        h.status_tinggal === 'kontrak'
+                          ? 'bg-amber-100 text-amber-800'
+                          : 'bg-emerald-100 text-emerald-800'
+                      }`}
+                    >
+                      {h.status_tinggal === 'kontrak' ? 'Kontrak' : 'Tetap'}
+                    </span>
+                    {h.status_tinggal === 'kontrak' && (h.nama_pemilik || h.no_hp_pemilik) && (
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Pemilik: {h.nama_pemilik || '-'} {h.no_hp_pemilik ? `(${h.no_hp_pemilik})` : ''}
+                      </p>
+                    )}
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    disabled={unlinkHouse.isPending}
+                    onClick={() => handleUnlink(h.id, `${h.blok_rumah}-${h.no_rumah}`)}
+                    className="h-7 px-2 text-red-600 hover:text-red-700 hover:bg-red-50 text-xs"
+                  >
+                    Lepas
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 pt-3 border-t border-slate-200">
+          <p className="text-xs font-semibold text-slate-700">Tambah / Tautkan Rumah Baru</p>
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-2">
-              <Label className="text-slate-800">Blok Rumah</Label>
+            <div className="space-y-1.5">
+              <Label className="text-slate-800 text-xs">Blok Rumah</Label>
               <Select
                 value={watch('blok_rumah')?.toUpperCase() || ''}
                 onValueChange={(v) => setValue('blok_rumah', v, { shouldValidate: true })}
@@ -418,8 +499,8 @@ function ModalEditRumah({
               </Select>
               {errors.blok_rumah && <p className="text-red-600 text-xs">{errors.blok_rumah.message}</p>}
             </div>
-            <div className="space-y-2">
-              <Label className="text-slate-800">No. Rumah</Label>
+            <div className="space-y-1.5">
+              <Label className="text-slate-800 text-xs">No. Rumah</Label>
               <Input
                 {...register('no_rumah')}
                 placeholder="01"
@@ -429,21 +510,47 @@ function ModalEditRumah({
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label className="text-slate-800">Status Tinggal</Label>
+          <div className="space-y-1.5">
+            <Label className="text-slate-800 text-xs">Status Tinggal</Label>
             <Select
-              defaultValue={warga.house?.status_tinggal ?? 'tetap'}
+              value={statusTinggal}
               onValueChange={(v) => setValue('status_tinggal', v as StatusTinggal)}
             >
               <SelectTrigger className="bg-slate-100 border-slate-300 text-slate-900">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-white border-slate-200">
-                <SelectItem value="tetap" className="text-slate-900 focus:bg-slate-100">Tetap</SelectItem>
-                <SelectItem value="kontrak" className="text-slate-900 focus:bg-slate-100">Kontrak</SelectItem>
+                <SelectItem value="tetap" className="text-slate-900 focus:bg-slate-100">Tetap (Pemilik Sendiri)</SelectItem>
+                <SelectItem value="kontrak" className="text-slate-900 focus:bg-slate-100">Kontrak (Penyewa)</SelectItem>
               </SelectContent>
             </Select>
           </div>
+
+          {statusTinggal === 'kontrak' && (
+            <div className="rounded-xl bg-amber-50 border border-amber-200 p-3.5 space-y-3">
+              <p className="text-xs font-semibold text-amber-900">
+                Data Pemilik Rumah Asli (Opsional)
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <Label className="text-xs text-amber-900">Nama Pemilik</Label>
+                  <Input
+                    {...register('nama_pemilik')}
+                    placeholder="Contoh: Bpk. Budi"
+                    className="bg-white border-amber-200"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs text-amber-900">No. HP / WA Pemilik</Label>
+                  <Input
+                    {...register('no_hp_pemilik')}
+                    placeholder="08xxxxxxxxxx"
+                    className="bg-white border-amber-200"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
 
           <DialogFooter className="gap-2">
             <Button
@@ -453,7 +560,7 @@ function ModalEditRumah({
               className="border-slate-300 text-slate-700 hover:bg-slate-100"
               disabled={updateHouse.isPending}
             >
-              Batal
+              Tutup
             </Button>
             <Button
               type="submit"
@@ -461,7 +568,7 @@ function ModalEditRumah({
               className="bg-blue-600 hover:bg-blue-500 text-white"
             >
               {updateHouse.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-              Simpan
+              Tambahkan Rumah
             </Button>
           </DialogFooter>
         </form>
@@ -961,19 +1068,139 @@ function ModalTambahWarga({
 
 type ActiveModal = 'detail' | 'role' | 'rumah' | 'nonaktif' | null
 
+const addSecuritySchema = z.object({
+  nama_lengkap: z.string().min(3, 'Nama minimal 3 karakter'),
+  nik: z.string().regex(/^\d{16}$/, 'NIK harus 16 digit angka'),
+  no_hp: z.string().optional(),
+  email: z.string().email('Format email tidak valid'),
+  password: z.string().min(6, 'Password minimal 6 karakter'),
+})
+
+type AddSecurityFormData = z.infer<typeof addSecuritySchema>
+
+function ModalTambahSecurity({
+  open,
+  onClose,
+}: {
+  open: boolean
+  onClose: () => void
+}) {
+  const addSecurity = useAddSecurityManual()
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<AddSecurityFormData>({
+    resolver: zodResolver(addSecuritySchema),
+  })
+
+  async function onSubmit(data: AddSecurityFormData) {
+    try {
+      await addSecurity.mutateAsync(data)
+      toast({
+        title: 'Petugas Security berhasil ditambahkan',
+        description: `${data.nama_lengkap} kini bisa login untuk mengirim Laporan Security.`,
+      })
+      reset()
+      onClose()
+    } catch (err) {
+      toast({
+        title: 'Gagal menambahkan petugas security',
+        description: err instanceof Error ? err.message : 'Terjadi kesalahan',
+        variant: 'destructive',
+      })
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => { if (!v) { reset(); onClose() } }}>
+      <DialogContent className="bg-white border-slate-200 text-slate-900 max-w-md">
+        <DialogHeader>
+          <DialogTitle className="text-slate-900">Tambah Petugas Security</DialogTitle>
+          <DialogDescription className="text-slate-500">
+            Buat akun khusus petugas keamanan tanpa perlu menautkan blok/nomor rumah.
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-1">
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold">Nama Lengkap *</Label>
+            <Input placeholder="Contoh: Bpk. Agus (Danru)" {...register('nama_lengkap')} />
+            {errors.nama_lengkap && <p className="text-xs text-red-600">{errors.nama_lengkap.message}</p>}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">NIK (16 digit) *</Label>
+              <Input placeholder="3216xxxxxxxxxxxx" maxLength={16} {...register('nik')} />
+              {errors.nik && <p className="text-xs text-red-600">{errors.nik.message}</p>}
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">No. HP / WhatsApp</Label>
+              <Input placeholder="08xxxxxxxxxx" {...register('no_hp')} />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold">Email Login *</Label>
+            <Input type="email" placeholder="security1@perumahan.com" {...register('email')} />
+            {errors.email && <p className="text-xs text-red-600">{errors.email.message}</p>}
+          </div>
+
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold">Password Awal *</Label>
+            <Input type="password" placeholder="Minimal 6 karakter" {...register('password')} />
+            {errors.password && <p className="text-xs text-red-600">{errors.password.message}</p>}
+          </div>
+
+          <DialogFooter className="gap-2 pt-2">
+            <Button type="button" variant="outline" onClick={onClose}>
+              Batal
+            </Button>
+            <Button
+              type="submit"
+              disabled={addSecurity.isPending}
+              className="bg-orange-600 hover:bg-orange-500 text-white"
+            >
+              {addSecurity.isPending ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                  Menyimpan...
+                </>
+              ) : (
+                <>
+                  <Shield className="w-4 h-4 mr-1.5" />
+                  Simpan Petugas Security
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 export default function MasterDataWarga() {
+  const [activeTab, setActiveTab] = useState<'warga' | 'security'>('warga')
   const [search, setSearch] = useState('')
   const [blokFilter, setBlokFilter] = useState<string>('')
   const [statusTinggalFilter, setStatusTinggalFilter] = useState<string>('')
   const [selectedWarga, setSelectedWarga] = useState<ProfileWithHouse | null>(null)
   const [activeModal, setActiveModal] = useState<ActiveModal>(null)
   const [tambahOpen, setTambahOpen] = useState(false)
+  const [tambahSecurityOpen, setTambahSecurityOpen] = useState(false)
 
   const { data: wargaList = [], isLoading, error } = useWargaList({
     search,
-    blokRumah: blokFilter || undefined,
-    statusTinggal: statusTinggalFilter || undefined,
+    blokRumah: activeTab === 'warga' ? (blokFilter || undefined) : undefined,
+    statusTinggal: activeTab === 'warga' ? (statusTinggalFilter || undefined) : undefined,
   })
+
+  const wargaOnlyList = wargaList.filter((w) => w.role !== 'security')
+  const securityOnlyList = wargaList.filter((w) => w.role === 'security')
+  const displayedList = activeTab === 'security' ? securityOnlyList : wargaOnlyList
 
   const { data: blokList = [] } = useBlokRumahList()
   const { data: stats } = useWargaStats()
@@ -1006,13 +1233,23 @@ export default function MasterDataWarga() {
                 </p>
               </div>
             </div>
-            <Button
-              onClick={() => setTambahOpen(true)}
-              className="w-full sm:w-auto bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/25"
-            >
-              <UserPlus className="w-4 h-4 mr-2" />
-              Tambah Warga Manual
-            </Button>
+            {activeTab === 'security' ? (
+              <Button
+                onClick={() => setTambahSecurityOpen(true)}
+                className="w-full sm:w-auto bg-orange-600 hover:bg-orange-500 text-white shadow-lg shadow-orange-600/25"
+              >
+                <Shield className="w-4 h-4 mr-2" />
+                Tambah Security
+              </Button>
+            ) : (
+              <Button
+                onClick={() => setTambahOpen(true)}
+                className="w-full sm:w-auto bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/25"
+              >
+                <UserPlus className="w-4 h-4 mr-2" />
+                Tambah Warga Manual
+              </Button>
+            )}
           </div>
         </div>
       </div>
@@ -1076,51 +1313,95 @@ export default function MasterDataWarga() {
             </div>
           </div>
         </div>
+        {/* Tabs: Warga vs Petugas Security */}
+        <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
+          <button
+            type="button"
+            onClick={() => setActiveTab('warga')}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
+              activeTab === 'warga'
+                ? 'bg-blue-600 text-white shadow-sm'
+                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            Warga &amp; Pengurus
+            <span className={`text-xs px-1.5 py-0.5 rounded-full ${activeTab === 'warga' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}`}>
+              {wargaOnlyList.length}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('security')
+              setBlokFilter('')
+              setStatusTinggalFilter('')
+            }}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
+              activeTab === 'security'
+                ? 'bg-orange-600 text-white shadow-sm'
+                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+            }`}
+          >
+            <Shield className="w-4 h-4" />
+            Petugas Security
+            <span className={`text-xs px-1.5 py-0.5 rounded-full ${activeTab === 'security' ? 'bg-white/20 text-white' : 'bg-orange-50 text-orange-700'}`}>
+              {securityOnlyList.length}
+            </span>
+          </button>
+        </div>
+
         {/* Filter Bar */}
         <div className="flex flex-col sm:flex-row gap-3">
           {/* Search */}
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <Input
-              placeholder="Cari nama atau NIK..."
+              placeholder={activeTab === 'security' ? 'Cari nama atau NIK petugas security...' : 'Cari nama atau NIK...'}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-9 bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-blue-500/50 h-10"
             />
           </div>
 
-          {/* Filter Blok */}
-          <Select value={blokFilter} onValueChange={setBlokFilter}>
-            <SelectTrigger className="w-[160px] bg-slate-50 border-slate-200 text-slate-900 h-10">
-              <SelectValue placeholder="Semua Blok" />
-            </SelectTrigger>
-            <SelectContent className="bg-white border-slate-200">
-              <SelectItem value="" className="text-slate-900 focus:bg-slate-100">Semua Blok</SelectItem>
-              {blokList.map((blok) => (
-                <SelectItem key={blok} value={blok} className="text-slate-900 focus:bg-slate-100">
-                  Blok {blok}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          {activeTab === 'warga' && (
+            <>
+              {/* Filter Blok */}
+              <Select value={blokFilter} onValueChange={setBlokFilter}>
+                <SelectTrigger className="w-[160px] bg-slate-50 border-slate-200 text-slate-900 h-10">
+                  <SelectValue placeholder="Semua Blok" />
+                </SelectTrigger>
+                <SelectContent className="bg-white border-slate-200">
+                  <SelectItem value="" className="text-slate-900 focus:bg-slate-100">Semua Blok</SelectItem>
+                  {blokList.map((blok) => (
+                    <SelectItem key={blok} value={blok} className="text-slate-900 focus:bg-slate-100">
+                      Blok {blok}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
 
-          {/* Filter Status Tinggal */}
-          <Select value={statusTinggalFilter} onValueChange={setStatusTinggalFilter}>
-            <SelectTrigger className="w-[180px] bg-slate-50 border-slate-200 text-slate-900 h-10">
-              <SelectValue placeholder="Status Tinggal" />
-            </SelectTrigger>
-            <SelectContent className="bg-white border-slate-200">
-              <SelectItem value="" className="text-slate-900 focus:bg-slate-100">Semua Status</SelectItem>
-              <SelectItem value="tetap" className="text-slate-900 focus:bg-slate-100">Tetap</SelectItem>
-              <SelectItem value="kontrak" className="text-slate-900 focus:bg-slate-100">Kontrak</SelectItem>
-            </SelectContent>
-          </Select>
+              {/* Filter Status Tinggal */}
+              <Select value={statusTinggalFilter} onValueChange={setStatusTinggalFilter}>
+                <SelectTrigger className="w-[180px] bg-slate-50 border-slate-200 text-slate-900 h-10">
+                  <SelectValue placeholder="Status Tinggal" />
+                </SelectTrigger>
+                <SelectContent className="bg-white border-slate-200">
+                  <SelectItem value="" className="text-slate-900 focus:bg-slate-100">Semua Status</SelectItem>
+                  <SelectItem value="tetap" className="text-slate-900 focus:bg-slate-100">Tetap</SelectItem>
+                  <SelectItem value="kontrak" className="text-slate-900 focus:bg-slate-100">Kontrak</SelectItem>
+                </SelectContent>
+              </Select>
+            </>
+          )}
         </div>
 
         {/* Stats summary */}
         <div className="flex items-center gap-2 text-sm text-slate-500">
           <span>
-            {isLoading ? 'Memuat...' : `${wargaList.length} warga ditemukan`}
+            {isLoading
+              ? 'Memuat...'
+              : `${displayedList.length} ${activeTab === 'security' ? 'petugas security' : 'warga'} ditemukan`}
           </span>
           {(search || blokFilter || statusTinggalFilter) && (
             <button
@@ -1176,17 +1457,19 @@ export default function MasterDataWarga() {
                     Gagal memuat data. Coba refresh halaman.
                   </TableCell>
                 </TableRow>
-              ) : wargaList.length === 0 ? (
+              ) : displayedList.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={8} className="text-center py-16">
                     <div className="space-y-2">
                       <User className="w-10 h-10 text-slate-300 mx-auto" />
-                      <p className="text-slate-400">Tidak ada warga ditemukan</p>
+                      <p className="text-slate-400">
+                        {activeTab === 'security' ? 'Belum ada petugas security terdaftar' : 'Tidak ada warga ditemukan'}
+                      </p>
                     </div>
                   </TableCell>
                 </TableRow>
               ) : (
-                wargaList.map((warga) => {
+                displayedList.map((warga) => {
                   const inisial = warga.nama_lengkap
                     .split(' ')
                     .map((n) => n[0])
@@ -1221,14 +1504,34 @@ export default function MasterDataWarga() {
                         {warga.nik}
                       </TableCell>
 
-                      {/* Blok & Rumah */}
+                      {/* Blok & Rumah (mendukung multi-rumah & info pemilik kontrak) */}
                       <TableCell>
-                        {warga.house ? (
-                          <span className="text-slate-900 font-medium text-sm">
-                            {warga.house.blok_rumah}-{warga.house.no_rumah}
-                          </span>
+                        {warga.houses.length > 0 ? (
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap gap-1">
+                              {warga.houses.map((h) => (
+                                <span
+                                  key={h.id}
+                                  className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-900 font-medium text-xs"
+                                >
+                                  {h.blok_rumah}-{h.no_rumah}
+                                </span>
+                              ))}
+                            </div>
+                            {warga.houses.some((h) => h.status_tinggal === 'kontrak' && h.nama_pemilik) && (
+                              <p className="text-[11px] text-amber-700">
+                                Pemilik:{' '}
+                                {warga.houses
+                                  .filter((h) => h.status_tinggal === 'kontrak' && h.nama_pemilik)
+                                  .map((h) => `${h.nama_pemilik}${h.no_hp_pemilik ? ` (${h.no_hp_pemilik})` : ''}`)
+                                  .join(', ')}
+                              </p>
+                            )}
+                          </div>
                         ) : (
-                          <span className="text-slate-400 text-sm italic">Belum ditetapkan</span>
+                          <span className="text-slate-400 text-sm italic">
+                            {warga.role === 'security' ? '—' : 'Belum ditetapkan'}
+                          </span>
                         )}
                       </TableCell>
 
@@ -1381,6 +1684,10 @@ export default function MasterDataWarga() {
       <ModalTambahWarga
         open={tambahOpen}
         onClose={() => setTambahOpen(false)}
+      />
+      <ModalTambahSecurity
+        open={tambahSecurityOpen}
+        onClose={() => setTambahSecurityOpen(false)}
       />
     </div>
   )

@@ -1,4 +1,4 @@
-export type Role = 'warga' | 'bendahara' | 'sekretaris' | 'humas' | 'ketua_rt' | 'ketua_rw' | 'super_admin'
+export type Role = 'warga' | 'bendahara' | 'sekretaris' | 'humas' | 'ketua_rt' | 'ketua_rw' | 'security' | 'super_admin'
 export type StatusWarga = 'pending' | 'aktif' | 'menolak' | 'pindah'
 export type StatusTinggal = 'tetap' | 'kontrak'
 export type StatusPembayaran = 'pending' | 'approved' | 'rejected'
@@ -44,6 +44,8 @@ export interface House {
   no_rumah: string
   status_tinggal: StatusTinggal
   profile_id: string | null
+  nama_pemilik?: string | null
+  no_hp_pemilik?: string | null
   created_at: string
   updated_at: string
 }
@@ -120,7 +122,7 @@ export interface Letter {
   updated_at: string
 }
 
-export type ThreadKategori = 'umum' | 'informasi' | 'diskusi' | 'keluhan' | 'lainnya'
+export type ThreadKategori = 'umum' | 'informasi' | 'diskusi' | 'keluhan' | 'security' | 'lainnya'
 
 export interface Thread {
   id: string

@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { toast } from '@/hooks/useToast'
 import { useAuth } from '@/context/AuthContext'
-import { SETTING_KEYS, useSaveSettings, useSuratConfig } from '@/hooks/useSettings'
+import { SETTING_KEYS, useSaveSettings, useSettings, useSuratConfig } from '@/hooks/useSettings'
 import {
   getLetterAssetSignedUrl,
   previewNomorSurat,
@@ -155,6 +155,7 @@ function AssetUploader({
 
 export default function KonfigurasiSurat() {
   const { profile } = useAuth()
+  const { isSuccess: settingsLoaded } = useSettings()
   const savedConfig = useSuratConfig()
   const saveSettings = useSaveSettings()
 
@@ -162,11 +163,11 @@ export default function KonfigurasiSurat() {
   const [initialized, setInitialized] = useState(false)
 
   useEffect(() => {
-    if (!initialized && savedConfig) {
+    if (!initialized && settingsLoaded) {
       setForm(savedConfig)
       setInitialized(true)
     }
-  }, [savedConfig, initialized])
+  }, [savedConfig, settingsLoaded, initialized])
 
   function updateField<K extends keyof SuratConfig>(key: K, value: SuratConfig[K]) {
     setForm((prev) => ({ ...prev, [key]: value }))

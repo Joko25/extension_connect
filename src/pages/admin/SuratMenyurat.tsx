@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   FileText,
@@ -11,6 +11,9 @@ import {
   Stamp,
   Plus,
   Sparkles,
+  Search,
+  Download,
+  RefreshCw,
 } from 'lucide-react'
 import { toast } from '@/hooks/useToast'
 import { useAuth } from '@/context/AuthContext'
@@ -30,12 +33,21 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
   useAllLetters,
   useApproveLetterRt,
   useApproveLetterRw,
+  useRegenerateLetterPdf,
   useUpdateLetterStatus,
   useCreateLetter,
   useLetterPdfUrl,
+  JENIS_SURAT_LIST,
   JENIS_SURAT_PENGURUS,
   type LetterWithProfile,
 } from '@/hooks/useLetters'
@@ -350,21 +362,121 @@ function CreateHimbauanDialog({ open, onClose }: { open: boolean; onClose: () =>
   )
 }
 
+function exportLettersCsv(rows: LetterWithProfile[]) {
+  const headers = [
+    'Nomor Surat',
+    'Tanggal Pengajuan',
+    'Jenis Surat',
+    'Nama Pemohon',
+    'NIK',
+    'Keterangan / Keperluan',
+    'Status',
+    'Approve RT',
+    'Approve RW',
+  ]
+  const esc = (v: unknown) => `"${String(v ?? '').replaceAll('"', '""')}"`
+  const fmtDate = (iso?: string | null) =>
+    iso ? new Date(iso).toLocaleDateString('id-ID') : '-'
+
+  const lines = [
+    headers.map(esc).join(','),
+    ...rows.map((l) =>
+      [
+        l.nomor_surat || '-',
+        fmtDate(l.created_at),
+        l.jenis_surat,
+        l.profile?.nama_lengkap ?? '-',
+        l.profile?.nik ? `'${l.profile.nik}` : '-',
+        l.keterangan,
+        STATUS_META[l.status]?.label ?? l.status,
+        fmtDate(l.rt_approved_at),
+        fmtDate(l.rw_approved_at),
+      ]
+        .map(esc)
+        .join(',')
+    ),
+  ]
+
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `arsip-surat-${new Date().toISOString().slice(0, 10)}.csv`
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
 export default function SuratMenyurat() {
   const { profile } = useAuth()
   const [tab, setTab] = useState<StatusSurat | 'all'>('all')
+  const [search, setSearch] = useState('')
+  const [jenisFilter, setJenisFilter] = useState<string>('all')
+  const [bulanFilter, setBulanFilter] = useState<string>('')
   const [approveRtTarget, setApproveRtTarget] = useState<LetterWithProfile | null>(null)
   const [approveRwTarget, setApproveRwTarget] = useState<LetterWithProfile | null>(null)
   const [rejectTarget, setRejectTarget] = useState<LetterWithProfile | null>(null)
   const [rejectReason, setRejectReason] = useState('')
   const [openHimbauan, setOpenHimbauan] = useState(false)
 
-  const { data: letters = [], isLoading } = useAllLetters(tab === 'all' ? undefined : tab)
+  const { data: allLetters = [], isLoading } = useAllLetters()
+  const suratConfig = useSuratConfig()
   const updateStatus = useUpdateLetterStatus()
+  const regeneratePdf = useRegenerateLetterPdf()
+  const [regenId, setRegenId] = useState<string | null>(null)
+
+  async function handleRegenerate(letter: LetterWithProfile) {
+    setRegenId(letter.id)
+    try {
+      await regeneratePdf.mutateAsync({ letter, config: suratConfig })
+      toast({
+        title: 'PDF berhasil diperbarui',
+        description: 'Logo, kop surat, TTD, dan stempel terbaru sudah diterapkan ke PDF.',
+      })
+    } catch (err) {
+      toast({
+        title: 'Gagal memperbarui PDF',
+        description: err instanceof Error ? err.message : 'Terjadi kesalahan',
+        variant: 'destructive',
+      })
+    } finally {
+      setRegenId(null)
+    }
+  }
 
   const role = profile?.role
   const canApproveRt = role === 'sekretaris' || role === 'ketua_rt' || role === 'super_admin'
   const canApproveRw = role === 'ketua_rw' || role === 'ketua_rt' || role === 'super_admin'
+
+  const stats = useMemo(() => {
+    return {
+      total: allLetters.length,
+      pending: allLetters.filter((l) => l.status === 'pending').length,
+      approvedRt: allLetters.filter((l) => l.status === 'approved_rt').length,
+      approved: allLetters.filter((l) => l.status === 'approved').length,
+    }
+  }, [allLetters])
+
+  const letters = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return allLetters.filter((l) => {
+      if (tab !== 'all' && l.status !== tab) return false
+      if (jenisFilter !== 'all' && l.jenis_surat !== jenisFilter) return false
+      if (bulanFilter && !l.created_at.startsWith(bulanFilter)) return false
+      if (q) {
+        const hay = [
+          l.nomor_surat ?? '',
+          l.jenis_surat,
+          l.keterangan,
+          l.profile?.nama_lengkap ?? '',
+          l.profile?.nik ?? '',
+        ]
+          .join(' ')
+          .toLowerCase()
+        if (!hay.includes(q)) return false
+      }
+      return true
+    })
+  }, [allLetters, tab, jenisFilter, bulanFilter, search])
 
   async function handleReject() {
     if (!rejectTarget || !profile) return
@@ -393,14 +505,24 @@ export default function SuratMenyurat() {
               <FileText className="w-4 h-4 text-blue-600" />
             </div>
             <div>
-              <h1 className="text-lg sm:text-xl font-bold text-slate-900">Surat Menyurat</h1>
+              <h1 className="text-lg sm:text-xl font-bold text-slate-900">Arsip &amp; Surat Menyurat</h1>
               <p className="text-slate-500 text-xs sm:text-sm">
-                Approval 2 tahap (RT → RW) dengan generate PDF, nomor surat, TTD, &amp; stempel otomatis
+                Master list arsip buku agenda surat &amp; approval 2 tahap (RT → RW)
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={letters.length === 0}
+              onClick={() => exportLettersCsv(letters)}
+              className="border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+            >
+              <Download className="w-4 h-4 mr-1.5" />
+              Export Arsip CSV
+            </Button>
             <Button
               size="sm"
               variant="outline"
@@ -421,6 +543,74 @@ export default function SuratMenyurat() {
       </div>
 
       <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-5">
+        {/* Statistik Arsip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="rounded-xl border border-slate-200 bg-white p-4">
+            <p className="text-xs text-slate-500">Total Arsip Surat</p>
+            <p className="text-2xl font-bold text-slate-900 mt-1">{stats.total}</p>
+          </div>
+          <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
+            <p className="text-xs text-amber-700">Menunggu Approve RT</p>
+            <p className="text-2xl font-bold text-amber-800 mt-1">{stats.pending}</p>
+          </div>
+          <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-4">
+            <p className="text-xs text-blue-700">Menunggu Approve RW</p>
+            <p className="text-2xl font-bold text-blue-800 mt-1">{stats.approvedRt}</p>
+          </div>
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
+            <p className="text-xs text-emerald-700">Selesai / Terbit PDF</p>
+            <p className="text-2xl font-bold text-emerald-800 mt-1">{stats.approved}</p>
+          </div>
+        </div>
+
+        {/* Filter Bar Arsip */}
+        <div className="flex flex-col md:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari nomor surat, nama pemohon, NIK, atau keperluan..."
+              className="pl-9 bg-white border-slate-200"
+            />
+          </div>
+          <Select value={jenisFilter} onValueChange={setJenisFilter}>
+            <SelectTrigger className="w-full md:w-56 bg-white border-slate-200">
+              <SelectValue placeholder="Semua Jenis Surat" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Semua Jenis Surat</SelectItem>
+              {[...JENIS_SURAT_LIST, JENIS_SURAT_PENGURUS].map((j) => (
+                <SelectItem key={j} value={j}>
+                  {j}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Input
+            type="month"
+            value={bulanFilter}
+            onChange={(e) => setBulanFilter(e.target.value)}
+            className="w-full md:w-44 bg-white border-slate-200"
+            aria-label="Filter bulan arsip"
+          />
+          {(search || jenisFilter !== 'all' || bulanFilter) && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setSearch('')
+                setJenisFilter('all')
+                setBulanFilter('')
+              }}
+              className="text-blue-600 hover:text-blue-700"
+            >
+              Reset
+            </Button>
+          )}
+        </div>
+
         {/* Filter Tabs */}
         <div className="flex flex-wrap gap-2">
           {TABS.map((t) => (
@@ -490,6 +680,24 @@ export default function SuratMenyurat() {
 
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
                       {l.pdf_url && <PdfLink path={l.pdf_url} label="Lihat PDF" />}
+
+                      {(l.status === 'approved_rt' || l.status === 'approved') && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={regenId === l.id}
+                          onClick={() => handleRegenerate(l)}
+                          className="border-slate-300 text-slate-700 hover:bg-slate-100"
+                          title="Buat ulang PDF dengan kop, logo, TTD, & stempel terbaru"
+                        >
+                          {regenId === l.id ? (
+                            <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
+                          ) : (
+                            <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
+                          )}
+                          Generate Ulang
+                        </Button>
+                      )}
 
                       {l.status === 'pending' && canApproveRt && (
                         <Button
