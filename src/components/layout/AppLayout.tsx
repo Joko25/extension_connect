@@ -16,12 +16,13 @@ import {
   Menu,
   X,
   Shield,
-  Home,
   MessageSquare,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { supabase } from '@/lib/supabase'
 import type { Role } from '@/types/database.types'
+import { Logo } from '@/components/brand/Logo'
+import { BRAND } from '@/config/brand'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -34,6 +35,7 @@ const ROLE_LABELS: Record<Role, string> = {
   sekretaris: 'Sekretaris',
   humas: 'Humas',
   ketua_rt: 'Ketua RT',
+  super_admin: 'Super Admin',
 }
 
 const ROLE_BADGE: Record<Role, string> = {
@@ -42,6 +44,7 @@ const ROLE_BADGE: Record<Role, string> = {
   sekretaris: 'bg-blue-50 text-blue-700 border-blue-200',
   humas: 'bg-purple-50 text-purple-700 border-purple-200',
   ketua_rt: 'bg-amber-50 text-amber-700 border-amber-200',
+  super_admin: 'bg-slate-900 text-white border-slate-900',
 }
 
 // ─── Menu configuration ───────────────────────────────────────────────────────
@@ -172,17 +175,10 @@ function useMenuBadgeCounts(role: Role | undefined): MenuBadges {
 
 function Brand({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="flex items-center gap-2.5 min-w-0">
-      <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center shrink-0">
-        <Home className="w-5 h-5 text-white" />
-      </div>
-      <div className="min-w-0">
-        <p className="text-slate-900 font-bold text-sm leading-tight truncate">Portal RT</p>
-        <p className={`text-slate-500 leading-tight truncate ${compact ? 'text-[10px]' : 'text-[11px]'}`}>
-          Manajemen Rukun Tetangga
-        </p>
-      </div>
-    </div>
+    <Logo
+      size={compact ? 32 : 36}
+      subtitle={compact ? BRAND.tagline : 'Manajemen Perumahan'}
+    />
   )
 }
 
@@ -274,7 +270,7 @@ function SidebarShell({
       <div className="px-3 py-4 border-t border-slate-200 shrink-0">
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-50">
           <Shield className="w-4 h-4 text-slate-500 shrink-0" />
-          <p className="text-slate-500 text-[11px]">Portal RT · v1.0</p>
+          <p className="text-slate-500 text-[11px]">{BRAND.name} · v1.0</p>
         </div>
       </div>
     </div>

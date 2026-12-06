@@ -30,3 +30,13 @@ Thumbs.db
 
 # TypeScript
 *.tsbuildinfo
+
+# Tooling sementara (sandbox)
+.tmp-home/
+.tmp-npm-cache/
+
+# Kredensial database — JANGAN commit
+.supabase-db-url
+
+# Supabase CLI temp
+supabase/.temp/

@@ -49,7 +49,15 @@ const ROLE_LABELS: Record<Role, string> = {
   sekretaris: 'Sekretaris',
   humas: 'Humas',
   ketua_rt: 'Ketua RT',
+  super_admin: 'Super Admin',
 }
+
+/** Role yang boleh diberikan pengurus RT (super_admin hanya via platform). */
+type AssignableRole = Exclude<Role, 'super_admin'>
+
+const ASSIGNABLE_ROLES: AssignableRole[] = [
+  'warga', 'bendahara', 'sekretaris', 'humas', 'ketua_rt',
+]
 
 const ROLE_BADGE_VARIANTS: Record<Role, string> = {
   warga: 'bg-slate-500/15 text-slate-400 border-slate-500/30',
@@ -57,6 +65,7 @@ const ROLE_BADGE_VARIANTS: Record<Role, string> = {
   sekretaris: 'bg-blue-500/15 text-blue-600 border-blue-200',
   humas: 'bg-purple-50 text-purple-700 border-purple-200',
   ketua_rt: 'bg-amber-50 text-amber-700 border-amber-200',
+  super_admin: 'bg-slate-900 text-white border-slate-900',
 }
 
 // ─── Sub-Components ───────────────────────────────────────────────────────────
@@ -213,14 +222,16 @@ function ModalUbahRole({
   onClose: () => void
 }) {
   const updateRole = useUpdateWargaRole()
-  const { handleSubmit, setValue, watch, reset } = useForm<{ role: Role }>({
+  const { handleSubmit, setValue, watch, reset } = useForm<{ role: AssignableRole }>({
     resolver: zodResolver(roleSchema),
-    defaultValues: { role: warga?.role ?? 'warga' },
+    defaultValues: {
+      role: warga && warga.role !== 'super_admin' ? warga.role : 'warga',
+    },
   })
 
   const currentRole = watch('role')
 
-  async function onSubmit(data: { role: Role }) {
+  async function onSubmit(data: { role: AssignableRole }) {
     if (!warga) return
     try {
       await updateRole.mutateAsync({ profileId: warga.id, role: data.role })
@@ -255,14 +266,14 @@ function ModalUbahRole({
           <div className="space-y-2">
             <Label className="text-slate-800">Role Baru</Label>
             <Select
-              defaultValue={warga.role}
-              onValueChange={(v) => setValue('role', v as Role)}
+              defaultValue={warga.role === 'super_admin' ? 'warga' : warga.role}
+              onValueChange={(v) => setValue('role', v as AssignableRole)}
             >
               <SelectTrigger className="bg-slate-100 border-slate-300 text-slate-900">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-white border-slate-200">
-                {(Object.keys(ROLE_LABELS) as Role[]).map((r) => (
+                {ASSIGNABLE_ROLES.map((r) => (
                   <SelectItem key={r} value={r} className="text-slate-900 focus:bg-slate-100">
                     {ROLE_LABELS[r]}
                   </SelectItem>

@@ -105,6 +105,17 @@ export default function Konfigurasi() {
           { key: SETTING_KEYS.ALAMAT_PERUMAHAN, value: alamatPerumahan.trim() },
         ],
       })
+
+      // `perumahan` adalah sumber kebenaran untuk branding (halaman login,
+      // undangan). app_settings hanya salinan kompatibilitas.
+      if (isKetua && profile?.perumahan_id) {
+        const { error: pErr } = await supabase
+          .from('perumahan')
+          .update({ nama: namaPerumahan.trim(), alamat: alamatPerumahan.trim() })
+          .eq('id', profile.perumahan_id)
+        if (pErr) throw new Error(pErr.message)
+      }
+
       toast({ title: 'Detail perumahan disimpan', description: 'Nama dan alamat perumahan telah diperbarui.' })
     } catch (err) {
       toast({

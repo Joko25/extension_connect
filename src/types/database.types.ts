@@ -1,12 +1,29 @@
-export type Role = 'warga' | 'bendahara' | 'sekretaris' | 'humas' | 'ketua_rt'
+export type Role = 'warga' | 'bendahara' | 'sekretaris' | 'humas' | 'ketua_rt' | 'super_admin'
 export type StatusWarga = 'pending' | 'aktif' | 'menolak' | 'pindah'
 export type StatusTinggal = 'tetap' | 'kontrak'
 export type StatusPembayaran = 'pending' | 'approved' | 'rejected'
 export type StatusSurat = 'pending' | 'approved' | 'rejected'
 export type TipeCashflow = 'masuk' | 'keluar'
+export type StatusLangganan = 'trial' | 'aktif' | 'nonaktif'
+
+/**
+ * Tenant. Satu database melayani banyak perumahan; setiap baris data
+ * selalu terikat ke salah satu perumahan lewat `perumahan_id`.
+ */
+export interface Perumahan {
+  id: string
+  slug: string
+  nama: string
+  alamat: string | null
+  kode_undangan: string
+  status_langganan: StatusLangganan
+  created_at: string
+  updated_at: string
+}
 
 export interface Profile {
   id: string
+  perumahan_id: string
   user_id: string
   nama_lengkap: string
   nik: string
@@ -22,6 +39,7 @@ export interface Profile {
 
 export interface House {
   id: string
+  perumahan_id: string
   blok_rumah: string
   no_rumah: string
   status_tinggal: StatusTinggal
@@ -32,6 +50,7 @@ export interface House {
 
 export interface Contribution {
   id: string
+  perumahan_id: string
   profile_id: string
   bulan_tahun: string // format: YYYY-MM
   nominal: number
@@ -45,6 +64,7 @@ export interface Contribution {
 
 export interface Cashflow {
   id: string
+  perumahan_id: string
   tipe: TipeCashflow
   nominal: number
   keterangan: string
@@ -55,6 +75,7 @@ export interface Cashflow {
 
 export interface Letter {
   id: string
+  perumahan_id: string
   profile_id: string
   jenis_surat: string
   keterangan: string
@@ -69,6 +90,7 @@ export type ThreadKategori = 'umum' | 'informasi' | 'diskusi' | 'keluhan' | 'lai
 
 export interface Thread {
   id: string
+  perumahan_id: string
   author_id: string
   konten: string
   kategori: string
@@ -80,6 +102,7 @@ export interface Thread {
 
 export interface Announcement {
   id: string
+  perumahan_id: string
   judul: string
   isi: string
   kategori: string
@@ -107,11 +130,13 @@ export interface ThreadWithAuthor extends Thread {
 export interface ThreadLike {
   thread_id: string
   profile_id: string
+  perumahan_id: string
   created_at: string
 }
 
 export interface ThreadComment {
   id: string
+  perumahan_id: string
   thread_id: string
   author_id: string
   konten: string

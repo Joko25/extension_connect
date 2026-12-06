@@ -22,6 +22,8 @@ interface AuthContextValue {
     nik: string
     noKk: string
     noHp?: string
+    /** Tenant tujuan pendaftaran (hasil validasi kode undangan). */
+    perumahanId: string
   }) => Promise<{ error: Error | null; session: Session | null }>
   signOut: () => Promise<void>
   refreshProfile: () => Promise<void>
@@ -98,6 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     nik: string
     noKk: string
     noHp?: string
+    perumahanId: string
   }) {
     const { data, error } = await supabase.auth.signUp({
       email: input.email,
@@ -108,6 +111,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           nik: input.nik,
           no_kk: input.noKk,
           no_hp: input.noHp ?? '',
+          // Dibaca trigger handle_new_user untuk menentukan tenant.
+          perumahan_id: input.perumahanId,
         },
       },
     })

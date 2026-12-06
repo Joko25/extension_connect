@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
 
     const { data: callerProfile } = await serviceClient
       .from('profiles')
-      .select('role')
+      .select('role, perumahan_id')
       .eq('user_id', caller.data.user.id)
       .maybeSingle()
 
@@ -92,7 +92,14 @@ Deno.serve(async (req) => {
       email,
       password,
       email_confirm: true,
-      user_metadata: { nama_lengkap: namaLengkap, nik, no_kk: noKk, no_hp: noHp },
+      user_metadata: {
+        nama_lengkap: namaLengkap,
+        nik,
+        no_kk: noKk,
+        no_hp: noHp,
+        // Warga baru otomatis masuk ke perumahan milik pembuatnya.
+        perumahan_id: callerProfile.perumahan_id,
+      },
     })
 
     if (createError) {

@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Eye, EyeOff, FileText, ImagePlus, Loader2, UserPlus, ShieldCheck, X } from 'lucide-react'
+import { Eye, EyeOff, FileText, ImagePlus, Loader2, UserPlus, ShieldCheck, X, KeyRound, CheckCircle2, AlertCircle } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { supabase } from '@/lib/supabase'
 import { toast } from '@/hooks/useToast'
@@ -13,13 +13,13 @@ import { Label } from '@/components/ui/label'
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select'
-import {
-  BLOK_RUMAH_LIST, BLOK_RUMAH_RANGE, isValidBlokRumah, isValidNoRumah,
-  type BlokRumah,
-} from '@/lib/blokRumah'
+import { usePendaftaranInfo, validateBlokDanNo } from '@/hooks/usePendaftaran'
+import { resolvePerumahanByKode } from '@/lib/tenant'
+import { BRAND } from '@/config/brand'
 
 const daftarSchema = z
   .object({
+    kode_undangan: z.string().min(4, 'Kode undangan wajib diisi'),
     nama_lengkap: z.string().min(3, 'Nama lengkap minimal 3 karakter'),
     nik: z.string().regex(/^\d{16}$/, 'NIK harus 16 digit angka'),
     no_kk: z.string().min(6, 'Nomor KK wajib diisi'),
@@ -30,25 +30,6 @@ const daftarSchema = z
     email: z.string().email('Format email tidak valid'),
     password: z.string().min(6, 'Password minimal 6 karakter'),
     konfirmasi_password: z.string().min(6, 'Konfirmasi password wajib diisi'),
-  })
-  .superRefine((data, ctx) => {
-    const blok = data.blok_rumah.toUpperCase()
-    if (!isValidBlokRumah(blok)) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['blok_rumah'],
-        message: 'Blok rumah hanya HA atau HB',
-      })
-      return
-    }
-    if (!isValidNoRumah(blok, data.no_rumah)) {
-      const r = BLOK_RUMAH_RANGE[blok as BlokRumah]
-      ctx.addIssue({
-        code: 'custom',
-        path: ['no_rumah'],
-        message: `Nomor rumah blok ${blok} berkisar ${r.min}-${r.max}`,
-      })
-    }
   })
   .refine((d) => d.password === d.konfirmasi_password, {
     message: 'Password tidak sama',
@@ -166,7 +147,7 @@ export default function Daftar() {
 
   async function ensureProfile(
     userId: string,
-    data: { nama: string; nik: string; noKk: string; noHp: string }
+    data: { nama: string; nik: string; noKk: string; noHp: string; perumahanId: string }
   ) {
     const { data: existing } = await supabase
       .from('profiles')
@@ -181,6 +162,7 @@ export default function Daftar() {
       .from('profiles')
       .insert({
         user_id: userId,
+        perumahan_id: data.perumahanId,
         nama_lengkap: data.nama,
         nik: data.nik,
         no_kk: data.noKk,
@@ -217,10 +199,51 @@ export default function Daftar() {
 
   const statusTinggal = watch('status_tinggal')
   const blokRumah = watch('blok_rumah')
+  const kodeUndangan = watch('kode_undangan') ?? ''
+
+  const { data: pendaftaran, isFetching: cekKode } = usePendaftaranInfo(kodeUndangan)
+  const blokTersedia = pendaftaran?.blok ?? []
+  const blokAktif = blokTersedia.find(
+    (b) => b.blok.toUpperCase() === (blokRumah ?? '').toUpperCase()
+  )
 
   async function onSubmit(data: DaftarFormData) {
     setDaftarError(null)
     setFileError(null)
+
+    // 1. Validasi kode undangan → tentukan perumahan (tenant) tujuan.
+    let info = pendaftaran
+    if (!info) {
+      const perumahan = await resolvePerumahanByKode(data.kode_undangan)
+      if (!perumahan) {
+        setDaftarError(
+          'Kode undangan tidak valid atau sudah tidak aktif. Minta kode terbaru ke pengurus perumahan Anda.'
+        )
+        return
+      }
+      const { data: blokRows } = await supabase.rpc('get_blok_rumah', {
+        p_kode_undangan: data.kode_undangan,
+      })
+      info = {
+        perumahan,
+        blok: ((blokRows ?? []) as Array<{
+          blok_rumah: string
+          no_rumah_min: number | null
+          no_rumah_max: number | null
+        }>).map((r) => ({
+          blok: r.blok_rumah,
+          min: r.no_rumah_min ?? 1,
+          max: r.no_rumah_max ?? 999,
+        })),
+      }
+    }
+
+    // 2. Validasi blok & nomor rumah terhadap struktur tenant.
+    const blokError = validateBlokDanNo(info.blok, data.blok_rumah, data.no_rumah)
+    if (blokError) {
+      setDaftarError(blokError)
+      return
+    }
 
     const ktpErr = validateFile(ktpFile)
     const kkErr = validateFile(kkFile)
@@ -229,6 +252,7 @@ export default function Daftar() {
       return
     }
 
+    // 3. Daftar dengan perumahan_id di metadata → trigger DB menetapkan tenant.
     const { error, session } = await signUpWithEmail({
       email: data.email,
       password: data.password,
@@ -236,6 +260,7 @@ export default function Daftar() {
       nik: data.nik,
       noKk: data.no_kk,
       noHp: data.no_hp || undefined,
+      perumahanId: info.perumahan.id,
     })
 
     if (error) {
@@ -256,6 +281,7 @@ export default function Daftar() {
           nik: data.nik,
           noKk: data.no_kk,
           noHp: data.no_hp,
+          perumahanId: info.perumahan.id,
         })
         await uploadDocs(session.user.id, ktpFile, kkFile)
       } catch (e) {
@@ -343,6 +369,52 @@ export default function Daftar() {
           {/* Form */}
           <div className="px-8 py-7">
             <div className="mb-6">
+              <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
+                <KeyRound className="w-4 h-4 text-blue-600" />
+                Kode Undangan
+              </h2>
+              <p className="text-slate-500 text-sm mt-1">
+                Masukkan kode dari pengurus perumahan Anda. Kode ini menentukan
+                perumahan tempat Anda terdaftar.
+              </p>
+
+              <div className="mt-3 space-y-2">
+                <Label htmlFor="kode_undangan" className="text-slate-800 text-sm font-medium">
+                  Kode Undangan
+                </Label>
+                <Input
+                  id="kode_undangan"
+                  placeholder="Contoh: A1B2C3D4"
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  className="bg-slate-100 border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:ring-blue-400/20 h-11 font-mono tracking-widest uppercase"
+                  {...register('kode_undangan')}
+                />
+                {errors.kode_undangan && (
+                  <p className="text-red-600 text-xs">{errors.kode_undangan.message}</p>
+                )}
+                {cekKode && (
+                  <p className="text-slate-500 text-xs flex items-center gap-1.5">
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    Memeriksa kode...
+                  </p>
+                )}
+                {!cekKode && kodeUndangan.trim().length >= 4 && pendaftaran && (
+                  <p className="text-emerald-600 text-xs flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    Terdaftar di {pendaftaran.perumahan.nama}
+                  </p>
+                )}
+                {!cekKode && kodeUndangan.trim().length >= 4 && !pendaftaran && (
+                  <p className="text-red-600 text-xs flex items-center gap-1.5">
+                    <AlertCircle className="w-3.5 h-3.5" />
+                    Kode tidak dikenali
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="mb-6 border-t border-slate-200 pt-6">
               <h2 className="text-lg font-semibold text-slate-900">Data Diri</h2>
               <p className="text-slate-500 text-sm mt-1">
                 Lengkapi data sesuai KTP. Akun menunggu verifikasi pengurus RT.
@@ -446,21 +518,30 @@ export default function Daftar() {
                     <Label htmlFor="blok_rumah" className="text-slate-800 text-sm font-medium">
                       Blok
                     </Label>
-                    <Select
-                      value={blokRumah?.toUpperCase() || ''}
-                      onValueChange={(v) => setValue('blok_rumah', v, { shouldValidate: true })}
-                    >
-                      <SelectTrigger className="bg-slate-100 border-slate-300 text-slate-900 h-11">
-                        <SelectValue placeholder="Pilih blok" />
-                      </SelectTrigger>
-                      <SelectContent className="bg-white border-slate-200">
-                        {BLOK_RUMAH_LIST.map((b) => (
-                          <SelectItem key={b} value={b} className="text-slate-900 focus:bg-slate-100">
-                            {b}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    {blokTersedia.length > 0 ? (
+                      <Select
+                        value={blokRumah?.toUpperCase() || ''}
+                        onValueChange={(v) => setValue('blok_rumah', v, { shouldValidate: true })}
+                      >
+                        <SelectTrigger className="bg-slate-100 border-slate-300 text-slate-900 h-11">
+                          <SelectValue placeholder="Pilih blok" />
+                        </SelectTrigger>
+                        <SelectContent className="bg-white border-slate-200">
+                          {blokTersedia.map((b) => (
+                            <SelectItem key={b.blok} value={b.blok} className="text-slate-900 focus:bg-slate-100">
+                              {b.blok}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <Input
+                        id="blok_rumah"
+                        placeholder="Contoh: A"
+                        className="bg-slate-100 border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:ring-blue-400/20 h-11 uppercase"
+                        {...register('blok_rumah')}
+                      />
+                    )}
                     {errors.blok_rumah && <p className="text-red-600 text-xs">{errors.blok_rumah.message}</p>}
                   </div>
                   <div className="space-y-2">
@@ -470,7 +551,7 @@ export default function Daftar() {
                     <Input
                       id="no_rumah"
                       inputMode="numeric"
-                      placeholder={blokRumah ? `1-${BLOK_RUMAH_RANGE[blokRumah.toUpperCase() as BlokRumah]?.max ?? 38}` : '01'}
+                      placeholder={blokAktif ? `1-${blokAktif.max}` : '01'}
                       className="bg-slate-100 border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:ring-blue-400/20 h-11"
                       {...register('no_rumah')}
                     />
@@ -478,7 +559,9 @@ export default function Daftar() {
                       <p className="text-red-600 text-xs">{errors.no_rumah.message}</p>
                     ) : blokRumah ? (
                       <p className="text-slate-400 text-xs">
-                        {blokRumah.toUpperCase()}-1 s/d {blokRumah.toUpperCase()}-{BLOK_RUMAH_RANGE[blokRumah.toUpperCase() as BlokRumah]?.max ?? ''}
+                        {blokAktif
+                          ? `${blokAktif.blok}-${blokAktif.min} s/d ${blokAktif.blok}-${blokAktif.max}`
+                          : 'Sesuai nomor rumah Anda'}
                       </p>
                     ) : null}
                   </div>
@@ -604,7 +687,7 @@ export default function Daftar() {
         </div>
 
         <p className="text-center text-slate-500 text-xs mt-6">
-          © {new Date().getFullYear()} Portal RT · Powered by Warga Extension
+          © {new Date().getFullYear()} {BRAND.name} · {BRAND.tagline}
         </p>
       </div>
     </div>

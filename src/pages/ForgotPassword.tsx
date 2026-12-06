@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { Home, Loader2, MailCheck, ArrowLeft, Mail } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { usePublicPerumahan } from '@/hooks/useSettings'
+import { BRAND } from '@/config/brand'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -55,7 +56,7 @@ export default function ForgotPassword() {
               <Home className="w-8 h-8 text-white" />
             </div>
             <h1 className="text-2xl font-bold text-white">
-              {perumahan?.nama || 'Portal RT'}
+              {perumahan?.nama || BRAND.name}
             </h1>
             <p className="text-blue-100 text-sm mt-1">Reset kata sandi akun Anda</p>
           </div>
@@ -147,7 +148,7 @@ export default function ForgotPassword() {
         </div>
 
         <p className="text-center text-slate-500 text-xs mt-6">
-          © {new Date().getFullYear()} Portal RT · Powered by Warga Extension
+          © {new Date().getFullYear()} {BRAND.name} · {BRAND.tagline}
         </p>
       </div>
     </div>

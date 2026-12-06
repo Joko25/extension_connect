@@ -1,5 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
+import { useAuth } from '@/context/AuthContext'
+import { fetchPerumahanBySlug, getPerumahanSlug } from '@/lib/tenant'
 
 export const settingsKeys = {
   all: ['settings'] as const,
@@ -94,21 +96,15 @@ export function usePerumahan() {
 }
 
 /**
- * Detail perumahan yang bisa dibaca publik (tanpa login) —
- * via fungsi SECURITY DEFINER di database.
+ * Detail perumahan yang bisa dibaca publik (tanpa login).
+ * Slug diambil dari ?p=<slug>, localStorage, atau env VITE_PERUMAHAN_SLUG.
  */
 export function usePublicPerumahan() {
+  const slug = getPerumahanSlug()
+
   return useQuery({
-    queryKey: ['settings', 'public-perumahan'],
-    queryFn: async (): Promise<{ nama: string; alamat: string }> => {
-      const { data, error } = await supabase.rpc('get_public_perumahan')
-      if (error) throw new Error(error.message)
-      const row = Array.isArray(data) ? data[0] : data
-      return {
-        nama: (row?.nama as string) ?? '',
-        alamat: (row?.alamat as string) ?? '',
-      }
-    },
+    queryKey: ['settings', 'public-perumahan', slug],
+    queryFn: () => fetchPerumahanBySlug(slug),
     staleTime: 1000 * 60 * 5,
   })
 }
@@ -116,18 +112,31 @@ export function usePublicPerumahan() {
 // ─── Mutation ─────────────────────────────────────────────────────────────────
 
 /**
- * Simpan / perbarui pengaturan (upsert banyak key sekaligus)
+ * Simpan / perbarui pengaturan (upsert banyak key sekaligus).
+ * `perumahan_id` wajib ikut karena primary key app_settings kini
+ * komposit: (perumahan_id, key).
  */
 export function useSaveSettings() {
   const qc = useQueryClient()
+  const { profile } = useAuth()
+
   return useMutation({
     mutationFn: async ({ updates }: SaveSettingsPayload) => {
+      if (!profile?.perumahan_id) {
+        throw new Error('Data perumahan pengguna tidak ditemukan. Silakan login ulang.')
+      }
+
       const now = new Date().toISOString()
       const { error } = await supabase
         .from('app_settings')
         .upsert(
-          updates.map((u) => ({ key: u.key, value: u.value, updated_at: now })),
-          { onConflict: 'key' }
+          updates.map((u) => ({
+            perumahan_id: profile.perumahan_id,
+            key: u.key,
+            value: u.value,
+            updated_at: now,
+          })),
+          { onConflict: 'perumahan_id,key' }
         )
       if (error) throw new Error(error.message)
     },

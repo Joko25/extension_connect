@@ -3,13 +3,15 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Home, Loader2, Eye, EyeOff, KeyRound, CheckCircle2 } from 'lucide-react'
+import { Loader2, Eye, EyeOff, KeyRound, CheckCircle2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/hooks/useToast'
+import { LogoMark } from '@/components/brand/Logo'
+import { BRAND } from '@/config/brand'
 
 const schema = z
   .object({
@@ -86,10 +88,10 @@ export default function ResetPassword() {
         <div className="bg-slate-50 backdrop-blur-xl border border-slate-200 rounded-2xl shadow-2xl overflow-hidden">
           <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-8 py-7 text-center">
             <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 rounded-2xl mb-4 backdrop-blur-sm">
-              <Home className="w-8 h-8 text-white" />
+              <LogoMark size={40} variant="white" />
             </div>
             <h1 className="text-2xl font-bold text-white">Buat Kata Sandi Baru</h1>
-            <p className="text-blue-100 text-sm mt-1">Portal RT</p>
+            <p className="text-blue-100 text-sm mt-1">{BRAND.tagline}</p>
           </div>
 
           <div className="px-8 py-8">
@@ -188,7 +190,7 @@ export default function ResetPassword() {
         </div>
 
         <p className="text-center text-slate-500 text-xs mt-6">
-          © {new Date().getFullYear()} Portal RT · Powered by Warga Extension
+          © {new Date().getFullYear()} {BRAND.name} · {BRAND.tagline}
         </p>
       </div>
     </div>

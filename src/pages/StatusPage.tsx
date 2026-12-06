@@ -3,6 +3,7 @@ import { ClockIcon, XCircle, Phone, Home as HomeIcon } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { Button } from '@/components/ui/button'
 import { supabase } from '@/lib/supabase'
+import { BRAND } from '@/config/brand'
 
 type StatusType = 'pending' | 'ditolak' | 'pindah'
 
@@ -146,7 +147,7 @@ export default function StatusPage({ type }: StatusPageProps) {
         </div>
 
         <p className="text-center text-slate-300 text-xs mt-6">
-          © {new Date().getFullYear()} Portal RT · Manajemen Rukun Tetangga
+          © {new Date().getFullYear()} {BRAND.name} · Manajemen Perumahan
         </p>
       </div>
     </div>

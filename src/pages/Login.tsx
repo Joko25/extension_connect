@@ -3,9 +3,11 @@ import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Eye, EyeOff, Home, Loader2, ShieldCheck } from 'lucide-react'
+import { Eye, EyeOff, Loader2, ShieldCheck } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { usePublicPerumahan } from '@/hooks/useSettings'
+import { LogoMark } from '@/components/brand/Logo'
+import { BRAND } from '@/config/brand'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -72,11 +74,11 @@ export default function Login() {
         <div className="bg-slate-50 backdrop-blur-xl border border-slate-200 rounded-2xl shadow-2xl overflow-hidden">
           {/* Header */}
           <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-8 py-8 text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 rounded-2xl mb-4 backdrop-blur-sm">
-              <Home className="w-8 h-8 text-white" />
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-white/15 rounded-2xl mb-4 backdrop-blur-sm">
+              <LogoMark size={40} variant="white" />
             </div>
             <h1 className="text-2xl font-bold text-white">
-              {perumahan?.nama || 'Portal RT'}
+              {perumahan?.nama || BRAND.name}
             </h1>
             <p className="text-blue-100 text-sm mt-1">
               {perumahan?.nama ? perumahan.alamat : 'Manajemen Rukun Tetangga Digital'}
@@ -193,7 +195,7 @@ export default function Login() {
 
         {/* Footer */}
         <p className="text-center text-slate-500 text-xs mt-6">
-          © {new Date().getFullYear()} Portal RT · Powered by Warga Extension
+          © {new Date().getFullYear()} {BRAND.name} · {BRAND.tagline}
         </p>
       </div>
     </div>
