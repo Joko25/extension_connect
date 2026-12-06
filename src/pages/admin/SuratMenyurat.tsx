@@ -1,128 +1,179 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
-  FileText, Loader2, CheckCircle2, XCircle, Clock, ExternalLink, Upload, UserCheck, UserX,
+  FileText,
+  Loader2,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  ExternalLink,
+  Settings,
+  Stamp,
+  Plus,
+  Sparkles,
 } from 'lucide-react'
 import { toast } from '@/hooks/useToast'
 import { useAuth } from '@/context/AuthContext'
-import { supabase } from '@/lib/supabase'
+import { useSuratConfig } from '@/hooks/useSettings'
+import { previewNomorSurat } from '@/modules/letters/config'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from '@/components/ui/dialog'
 import {
-  useAllLetters, useUpdateLetterStatus, useLetterPdfUrl, GENERATED_PDF_BUCKET,
+  useAllLetters,
+  useApproveLetterRt,
+  useApproveLetterRw,
+  useUpdateLetterStatus,
+  useCreateLetter,
+  useLetterPdfUrl,
+  JENIS_SURAT_PENGURUS,
   type LetterWithProfile,
 } from '@/hooks/useLetters'
 import type { StatusSurat } from '@/types/database.types'
 
 const STATUS_META: Record<StatusSurat, { label: string; class: string }> = {
-  pending: { label: 'Menunggu', class: 'bg-amber-50 text-amber-700 border-amber-200' },
-  approved: { label: 'Disetujui', class: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  pending: { label: 'Menunggu RT', class: 'bg-amber-50 text-amber-700 border-amber-200' },
+  approved_rt: { label: 'Menunggu RW', class: 'bg-blue-50 text-blue-700 border-blue-200' },
+  approved: { label: 'Selesai (RT & RW)', class: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   rejected: { label: 'Ditolak', class: 'bg-red-50 text-red-700 border-red-200' },
 }
 
 const TABS: { key: StatusSurat | 'all'; label: string }[] = [
   { key: 'all', label: 'Semua' },
-  { key: 'pending', label: 'Menunggu' },
-  { key: 'approved', label: 'Disetujui' },
+  { key: 'pending', label: 'Menunggu RT' },
+  { key: 'approved_rt', label: 'Menunggu RW' },
+  { key: 'approved', label: 'Selesai' },
   { key: 'rejected', label: 'Ditolak' },
 ]
 
-function PdfLink({ path }: { path: string | null }) {
+function PdfLink({ path, label = 'Lihat PDF' }: { path: string | null; label?: string }) {
   const { data: url, isLoading } = useLetterPdfUrl(path)
   if (!path) return null
   if (isLoading) return <Skeleton className="h-5 w-20 bg-slate-100" />
   if (!url) return <span className="text-red-600 text-xs">Gagal</span>
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700 text-xs font-medium">
-      <ExternalLink className="w-3.5 h-3.5" /> PDF
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700 text-xs font-semibold"
+    >
+      <ExternalLink className="w-3.5 h-3.5" /> {label}
     </a>
   )
 }
 
-function ApproveDialog({ letter, onClose }: { letter: LetterWithProfile | null; onClose: () => void }) {
+function ApproveRtDialog({
+  letter,
+  onClose,
+}: {
+  letter: LetterWithProfile | null
+  onClose: () => void
+}) {
   const { profile } = useAuth()
-  const updateStatus = useUpdateLetterStatus()
-  const [file, setFile] = useState<File | null>(null)
-  const [uploading, setUploading] = useState(false)
+  const suratConfig = useSuratConfig()
+  const approveRt = useApproveLetterRt()
+  const [butuhRw, setButuhRw] = useState(true)
+  const [manualNomor, setManualNomor] = useState('')
 
-  async function handleApprove() {
-    if (!letter) return
-    let pdfUrl: string | null = null
-
-    // Upload PDF (opsional) jika admin melampirkan file
-    if (file) {
-      setUploading(true)
-      const path = `${letter.profile.user_id}/${letter.id}.pdf`
-      const { error: upErr } = await supabase.storage
-        .from(GENERATED_PDF_BUCKET)
-        .upload(path, file, { upsert: true })
-      setUploading(false)
-      if (upErr) {
-        toast({ title: 'Gagal upload PDF', description: upErr.message, variant: 'destructive' })
-        return
-      }
-      pdfUrl = path
-    }
-
+  async function handleApproveRt() {
+    if (!letter || !profile) return
     try {
-      await updateStatus.mutateAsync({
-        letterId: letter.id,
-        status: 'approved',
-        reviewerId: profile?.id ?? '',
-        pdfUrl,
+      const res = await approveRt.mutateAsync({
+        letter,
+        reviewerId: profile.id,
+        config: suratConfig,
+        butuhRw,
+        manualNomorSurat: manualNomor.trim() || undefined,
       })
-      toast({ title: 'Permohonan disetujui', description: `Surat ${letter.jenis_surat} milik ${letter.profile.nama_lengkap}` })
+      toast({
+        title: butuhRw ? 'Disetujui RT — Menunggu RW' : 'Surat Selesai & PDF Terbit',
+        description: `Nomor surat ${res.nomorSurat} berhasil diterbitkan dengan TTD & Stempel RT.`,
+      })
+      setManualNomor('')
       onClose()
-    } catch {
-      toast({ title: 'Gagal menyetujui permohonan', variant: 'destructive' })
+    } catch (err) {
+      toast({
+        title: 'Gagal menyetujui surat',
+        description: err instanceof Error ? err.message : 'Terjadi kesalahan',
+        variant: 'destructive',
+      })
     }
   }
 
   return (
     <Dialog open={!!letter} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="bg-white border-slate-200 text-slate-900 max-w-sm">
+      <DialogContent className="bg-white border-slate-200 text-slate-900 max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-slate-900">Setujui Permohonan</DialogTitle>
+          <DialogTitle>Approval RT &amp; Generate PDF Otomatis</DialogTitle>
           <DialogDescription className="text-slate-500">
             {letter?.jenis_surat} — {letter?.profile.nama_lengkap}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-3 py-1">
-          <div className="bg-slate-50 rounded-lg px-4 py-3 text-sm text-slate-600">
+        <div className="space-y-4 py-1">
+          <div className="bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-slate-700">
             {letter?.keterangan}
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-slate-800 mb-1.5">
-              Lampirkan PDF Surat (Opsional)
-            </label>
-            <label className={`flex flex-col items-center justify-center gap-1 border-2 border-dashed rounded-xl px-4 py-5 cursor-pointer transition-colors ${file ? 'border-emerald-300 bg-emerald-50' : 'border-slate-300 bg-slate-50 hover:border-blue-400'}`}>
-              <Upload className="w-5 h-5 text-slate-400" />
-              {file ? (
-                <p className="text-sm text-slate-700 font-medium">{file.name}</p>
-              ) : (
-                <p className="text-sm text-slate-500">Klik untuk pilih file PDF</p>
-              )}
-              <input
-                type="file"
-                accept="application/pdf"
-                className="hidden"
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              />
-            </label>
+          <div className="space-y-1.5">
+            <Label className="text-xs">Nomor Surat (kosongkan untuk nomor otomatis)</Label>
+            <Input
+              value={manualNomor}
+              onChange={(e) => setManualNomor(e.target.value)}
+              placeholder={`Otomatis: ${previewNomorSurat(suratConfig, 1)}`}
+            />
+            <p className="text-[11px] text-slate-500">
+              Nomor urut otomatis reset {suratConfig.reset_nomor === 'bulanan' ? 'setiap bulan' : 'setiap tahun'}.
+            </p>
           </div>
+
+          <label className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-blue-50/50 p-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={butuhRw}
+              onChange={(e) => setButuhRw(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600"
+            />
+            <div className="text-xs">
+              <p className="font-semibold text-slate-900">Lanjutkan ke Approval Ketua RW</p>
+              <p className="text-slate-500 mt-0.5">
+                TTD &amp; Stempel RT akan langsung muncul di PDF, lalu surat masuk antrean Ketua RW untuk TTD &amp; Stempel RW.
+              </p>
+            </div>
+          </label>
         </div>
 
         <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={onClose} disabled={updateStatus.isPending || uploading} className="border-slate-300 text-slate-700 hover:bg-slate-100">
+          <Button variant="outline" onClick={onClose}>
             Batal
           </Button>
-          <Button onClick={handleApprove} disabled={updateStatus.isPending || uploading} className="bg-emerald-600 hover:bg-emerald-500 text-white">
-            {(updateStatus.isPending || uploading) && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-            Setujui
+          <Button
+            onClick={handleApproveRt}
+            disabled={approveRt.isPending}
+            className="bg-emerald-600 hover:bg-emerald-500 text-white"
+          >
+            {approveRt.isPending ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                Membuat PDF...
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-4 h-4 mr-1.5" />
+                Setujui RT &amp; Buat PDF
+              </>
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -130,141 +181,350 @@ function ApproveDialog({ letter, onClose }: { letter: LetterWithProfile | null; 
   )
 }
 
-function RejectDialog({ letter, onClose }: { letter: LetterWithProfile | null; onClose: () => void }) {
+function ApproveRwDialog({
+  letter,
+  onClose,
+}: {
+  letter: LetterWithProfile | null
+  onClose: () => void
+}) {
   const { profile } = useAuth()
-  const updateStatus = useUpdateLetterStatus()
+  const suratConfig = useSuratConfig()
+  const approveRw = useApproveLetterRw()
 
-  async function handleReject() {
-    if (!letter) return
+  async function handleApproveRw() {
+    if (!letter || !profile) return
     try {
-      await updateStatus.mutateAsync({
-        letterId: letter.id,
-        status: 'rejected',
-        reviewerId: profile?.id ?? '',
+      await approveRw.mutateAsync({
+        letter,
+        reviewerId: profile.id,
+        config: suratConfig,
       })
-      toast({ title: 'Permohonan ditolak', description: `Surat ${letter.jenis_surat} milik ${letter.profile.nama_lengkap}` })
+      toast({
+        title: 'Surat Disetujui RW & Selesai!',
+        description: `PDF final (${letter.nomor_surat}) kini menampilkan TTD & Stempel RT + RW.`,
+      })
       onClose()
-    } catch {
-      toast({ title: 'Gagal menolak permohonan', variant: 'destructive' })
+    } catch (err) {
+      toast({
+        title: 'Gagal menyetujui surat',
+        description: err instanceof Error ? err.message : 'Terjadi kesalahan',
+        variant: 'destructive',
+      })
     }
   }
 
   return (
     <Dialog open={!!letter} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="bg-white border-slate-200 text-slate-900 max-w-sm">
+      <DialogContent className="bg-white border-slate-200 text-slate-900 max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-slate-900">Tolak Permohonan</DialogTitle>
+          <DialogTitle>Approval Ketua RW (Final)</DialogTitle>
           <DialogDescription className="text-slate-500">
             {letter?.jenis_surat} — {letter?.profile.nama_lengkap}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="bg-slate-50 rounded-lg px-4 py-3 text-sm text-slate-600">
-          {letter?.keterangan}
+        <div className="space-y-3 py-1 text-sm">
+          {letter?.nomor_surat && (
+            <div className="flex items-center justify-between rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2">
+              <span className="text-slate-500 text-xs">Nomor Surat</span>
+              <span className="font-mono font-semibold text-slate-900">{letter.nomor_surat}</span>
+            </div>
+          )}
+          <div className="rounded-xl bg-blue-50 border border-blue-200 p-3 text-xs text-blue-900">
+            Menyetujui surat ini akan otomatis menempelkan <strong>Tanda Tangan &amp; Stempel Ketua RW</strong> pada PDF final dan menandai surat sebagai <strong>Selesai</strong>.
+          </div>
         </div>
 
         <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={onClose} disabled={updateStatus.isPending} className="border-slate-300 text-slate-700 hover:bg-slate-100">
+          <Button variant="outline" onClick={onClose}>
             Batal
           </Button>
-          <Button onClick={handleReject} disabled={updateStatus.isPending} className="bg-red-600 hover:bg-red-500 text-white">
-            {updateStatus.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-            Tolak
+          <Button
+            onClick={handleApproveRw}
+            disabled={approveRw.isPending}
+            className="bg-blue-600 hover:bg-blue-500 text-white"
+          >
+            {approveRw.isPending ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                Menerbitkan PDF Final...
+              </>
+            ) : (
+              <>
+                <Stamp className="w-4 h-4 mr-1.5" />
+                Approve RW &amp; Terbitkan Final
+              </>
+            )}
           </Button>
         </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function CreateHimbauanDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { profile } = useAuth()
+  const createLetter = useCreateLetter()
+  const [perihal, setPerihal] = useState('')
+  const [kepada, setKepada] = useState('')
+  const [isiSurat, setIsiSurat] = useState('')
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!profile || !perihal.trim() || !isiSurat.trim()) return
+    try {
+      await createLetter.mutateAsync({
+        profileId: profile.id,
+        jenisSurat: JENIS_SURAT_PENGURUS,
+        keterangan: perihal.trim(),
+        dataSurat: {
+          perihal: perihal.trim(),
+          kepada: kepada.trim() || undefined,
+          isi_surat: isiSurat.trim(),
+        },
+        butuhRw: true,
+      })
+      toast({
+        title: 'Draft surat himbauan dibuat',
+        description: 'Silakan lakukan Approve RT lalu Approve RW untuk menerbitkan PDF.',
+      })
+      setPerihal('')
+      setKepada('')
+      setIsiSurat('')
+      onClose()
+    } catch {
+      toast({ title: 'Gagal membuat surat himbauan', variant: 'destructive' })
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent className="bg-white border-slate-200 text-slate-900 max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Buat Surat Himbauan / Edaran</DialogTitle>
+          <DialogDescription className="text-slate-500">
+            Contoh: Himbauan Peringatan HUT RI, Kerja Bakti, atau Edaran Keamanan.
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit} className="space-y-4 py-1">
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold">Perihal *</Label>
+            <Input
+              value={perihal}
+              onChange={(e) => setPerihal(e.target.value)}
+              placeholder="Contoh: Himbauan Peringatan HUT RI Ke-81"
+              required
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold">Kepada (opsional)</Label>
+            <Input
+              value={kepada}
+              onChange={(e) => setKepada(e.target.value)}
+              placeholder="Default: Yth. Bapak/Ibu Warga RT/RW"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold">Isi Surat * (pisahkan paragraf dengan baris kosong)</Label>
+            <Textarea
+              rows={6}
+              value={isiSurat}
+              onChange={(e) => setIsiSurat(e.target.value)}
+              placeholder="Tulis isi himbauan atau poin-poin edaran di sini..."
+              required
+            />
+          </div>
+          <DialogFooter className="gap-2">
+            <Button type="button" variant="outline" onClick={onClose}>
+              Batal
+            </Button>
+            <Button type="submit" disabled={createLetter.isPending} className="bg-blue-600 hover:bg-blue-500 text-white">
+              {createLetter.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Simpan Draft Surat'}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   )
 }
 
 export default function SuratMenyurat() {
-  const [tab, setTab] = useState<StatusSurat | 'all'>('pending')
-  const [approveLetter, setApproveLetter] = useState<LetterWithProfile | null>(null)
-  const [rejectLetter, setRejectLetter] = useState<LetterWithProfile | null>(null)
+  const { profile } = useAuth()
+  const [tab, setTab] = useState<StatusSurat | 'all'>('all')
+  const [approveRtTarget, setApproveRtTarget] = useState<LetterWithProfile | null>(null)
+  const [approveRwTarget, setApproveRwTarget] = useState<LetterWithProfile | null>(null)
+  const [rejectTarget, setRejectTarget] = useState<LetterWithProfile | null>(null)
+  const [rejectReason, setRejectReason] = useState('')
+  const [openHimbauan, setOpenHimbauan] = useState(false)
 
   const { data: letters = [], isLoading } = useAllLetters(tab === 'all' ? undefined : tab)
-  const { data: allLetters = [] } = useAllLetters()
+  const updateStatus = useUpdateLetterStatus()
 
-  const count = (s: StatusSurat | 'all') =>
-    s === 'all' ? allLetters.length : allLetters.filter((l) => l.status === s).length
+  const role = profile?.role
+  const canApproveRt = role === 'sekretaris' || role === 'ketua_rt' || role === 'super_admin'
+  const canApproveRw = role === 'ketua_rw' || role === 'ketua_rt' || role === 'super_admin'
+
+  async function handleReject() {
+    if (!rejectTarget || !profile) return
+    try {
+      await updateStatus.mutateAsync({
+        letterId: rejectTarget.id,
+        status: 'rejected',
+        reviewerId: profile.id,
+        catatanPenolakan: rejectReason.trim() || null,
+      })
+      toast({ title: 'Permohonan ditolak' })
+      setRejectTarget(null)
+      setRejectReason('')
+    } catch {
+      toast({ title: 'Gagal menolak permohonan', variant: 'destructive' })
+    }
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       {/* Header */}
       <div className="bg-white border-b border-slate-200 px-4 sm:px-6 py-4 sm:py-5">
-        <div className="max-w-7xl mx-auto">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 bg-blue-100 rounded-lg flex items-center justify-center">
               <FileText className="w-4 h-4 text-blue-600" />
             </div>
             <div>
-              <h1 className="text-lg sm:text-xl font-bold text-slate-900">CMS Surat Menyurat</h1>
-              <p className="text-slate-500 text-xs sm:text-sm">Kelola dan proses permohonan surat dari warga</p>
+              <h1 className="text-lg sm:text-xl font-bold text-slate-900">Surat Menyurat</h1>
+              <p className="text-slate-500 text-xs sm:text-sm">
+                Approval 2 tahap (RT → RW) dengan generate PDF, nomor surat, TTD, &amp; stempel otomatis
+              </p>
             </div>
           </div>
 
-          {/* Tabs */}
-          <div className="flex gap-1 mt-5 overflow-x-auto border-b border-slate-200">
-            {TABS.map((t) => (
-              <button
-                key={t.key}
-                onClick={() => setTab(t.key)}
-                className={`px-4 py-2 text-sm font-medium rounded-t-lg whitespace-nowrap transition-colors ${tab === t.key ? 'text-blue-600 border-b-2 border-blue-600' : 'text-slate-500 hover:text-slate-700'}`}
-              >
-                {t.label} ({count(t.key)})
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setOpenHimbauan(true)}
+              className="border-slate-300 text-slate-700"
+            >
+              <Plus className="w-4 h-4 mr-1.5" />
+              Surat Himbauan
+            </Button>
+            <Link to="/admin/surat-config">
+              <Button size="sm" className="bg-blue-600 hover:bg-blue-500 text-white">
+                <Settings className="w-4 h-4 mr-1.5" />
+                Konfigurasi Kop &amp; TTD
+              </Button>
+            </Link>
           </div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto p-6">
+      <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-5">
+        {/* Filter Tabs */}
+        <div className="flex flex-wrap gap-2">
+          {TABS.map((t) => (
+            <button
+              key={t.key}
+              onClick={() => setTab(t.key)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                tab === t.key
+                  ? 'bg-blue-600 text-white border-blue-600'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {/* List */}
         {isLoading ? (
           <div className="space-y-3">
-            {Array.from({ length: 3 }).map((_, i) => (
+            {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="rounded-2xl border border-slate-200 bg-white p-5">
-                <Skeleton className="h-4 w-52 bg-slate-100 mb-2" />
+                <Skeleton className="h-4 w-56 bg-slate-100 mb-2" />
                 <Skeleton className="h-3 w-80 bg-slate-50" />
               </div>
             ))}
           </div>
         ) : letters.length === 0 ? (
           <div className="rounded-2xl border border-slate-200 bg-white p-14 text-center space-y-2">
-            <p className="text-slate-400">Tidak ada permohonan pada tab ini</p>
+            <Clock className="w-10 h-10 text-slate-300 mx-auto" />
+            <p className="text-slate-900 font-medium">Tidak ada permohonan surat</p>
+            <p className="text-slate-500 text-sm">Belum ada data surat pada filter ini.</p>
           </div>
         ) : (
           <div className="space-y-3">
             {letters.map((l) => {
-              const m = STATUS_META[l.status]
+              const meta = STATUS_META[l.status] ?? STATUS_META.pending
               return (
                 <div key={l.id} className="rounded-2xl border border-slate-200 bg-white p-5">
-                  <div className="flex flex-col lg:flex-row lg:items-start gap-4">
-                    <div className="flex-1 min-w-0">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div className="min-w-0 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-base font-semibold text-slate-900">{l.jenis_surat}</h3>
-                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border ${m.class}`}>
-                          {l.status === 'approved' ? <CheckCircle2 className="w-3 h-3" /> : l.status === 'rejected' ? <XCircle className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
-                          {m.label}
+                        <h3 className="text-base font-bold text-slate-900">{l.jenis_surat}</h3>
+                        <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${meta.class}`}>
+                          {meta.label}
                         </span>
-                        {l.pdf_url && <PdfLink path={l.pdf_url} />}
+                        {l.nomor_surat && (
+                          <span className="font-mono text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">
+                            {l.nomor_surat}
+                          </span>
+                        )}
                       </div>
-                      <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm">
-                        <span className="text-slate-500">Nama: <span className="text-slate-900 font-medium">{l.profile.nama_lengkap}</span></span>
-                        <span className="text-slate-500">NIK: <span className="text-slate-900 font-medium font-mono">{l.profile.nik}</span></span>
-                        <span className="text-slate-500">Diajukan: <span className="text-slate-900 font-medium">{new Date(l.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</span></span>
-                      </div>
-                      <p className="text-slate-500 text-sm mt-2">{l.keterangan}</p>
+
+                      <p className="text-sm text-slate-700 font-medium">
+                        Pemohon: {l.profile?.nama_lengkap} · NIK: {l.profile?.nik}
+                      </p>
+                      <p className="text-sm text-slate-500">{l.keterangan}</p>
+                      <p className="text-xs text-slate-400">
+                        Diajukan{' '}
+                        {new Date(l.created_at).toLocaleDateString('id-ID', {
+                          day: 'numeric',
+                          month: 'long',
+                          year: 'numeric',
+                        })}
+                      </p>
                     </div>
-                    {l.status === 'pending' && (
-                      <div className="flex gap-2 shrink-0">
-                        <Button onClick={() => setApproveLetter(l)} className="bg-emerald-600 hover:bg-emerald-500 text-white">
-                          <UserCheck className="w-4 h-4 mr-2" /> Setujui
+
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      {l.pdf_url && <PdfLink path={l.pdf_url} label="Lihat PDF" />}
+
+                      {l.status === 'pending' && canApproveRt && (
+                        <Button
+                          size="sm"
+                          onClick={() => setApproveRtTarget(l)}
+                          className="bg-emerald-600 hover:bg-emerald-500 text-white"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" />
+                          Approve RT
                         </Button>
-                        <Button variant="outline" onClick={() => setRejectLetter(l)} className="border-red-300 text-red-600 hover:bg-red-50 hover:text-red-700">
-                          <UserX className="w-4 h-4 mr-2" /> Tolak
+                      )}
+
+                      {l.status === 'approved_rt' && canApproveRw && (
+                        <Button
+                          size="sm"
+                          onClick={() => setApproveRwTarget(l)}
+                          className="bg-blue-600 hover:bg-blue-500 text-white"
+                        >
+                          <Stamp className="w-3.5 h-3.5 mr-1.5" />
+                          Approve RW
                         </Button>
-                      </div>
-                    )}
+                      )}
+
+                      {(l.status === 'pending' || l.status === 'approved_rt') && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setRejectTarget(l)}
+                          className="border-red-200 text-red-600 hover:bg-red-50"
+                        >
+                          <XCircle className="w-3.5 h-3.5 mr-1.5" />
+                          Tolak
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </div>
               )
@@ -273,8 +533,43 @@ export default function SuratMenyurat() {
         )}
       </div>
 
-      <ApproveDialog letter={approveLetter} onClose={() => setApproveLetter(null)} />
-      <RejectDialog letter={rejectLetter} onClose={() => setRejectLetter(null)} />
+      {/* Dialogs */}
+      <ApproveRtDialog letter={approveRtTarget} onClose={() => setApproveRtTarget(null)} />
+      <ApproveRwDialog letter={approveRwTarget} onClose={() => setApproveRwTarget(null)} />
+      <CreateHimbauanDialog open={openHimbauan} onClose={() => setOpenHimbauan(false)} />
+
+      {/* Reject Dialog */}
+      <Dialog open={!!rejectTarget} onOpenChange={(v) => !v && setRejectTarget(null)}>
+        <DialogContent className="bg-white border-slate-200 text-slate-900 max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Tolak Permohonan Surat</DialogTitle>
+            <DialogDescription className="text-slate-500">
+              {rejectTarget?.jenis_surat} — {rejectTarget?.profile.nama_lengkap}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2 py-1">
+            <Label className="text-xs">Alasan Penolakan (opsional)</Label>
+            <Textarea
+              rows={3}
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              placeholder="Contoh: Biodata belum lengkap / NIK tidak sesuai"
+            />
+          </div>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setRejectTarget(null)}>
+              Batal
+            </Button>
+            <Button
+              onClick={handleReject}
+              disabled={updateStatus.isPending}
+              className="bg-red-600 hover:bg-red-500 text-white"
+            >
+              Tolak Permohonan
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

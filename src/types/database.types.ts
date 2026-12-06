@@ -1,8 +1,8 @@
-export type Role = 'warga' | 'bendahara' | 'sekretaris' | 'humas' | 'ketua_rt' | 'super_admin'
+export type Role = 'warga' | 'bendahara' | 'sekretaris' | 'humas' | 'ketua_rt' | 'ketua_rw' | 'super_admin'
 export type StatusWarga = 'pending' | 'aktif' | 'menolak' | 'pindah'
 export type StatusTinggal = 'tetap' | 'kontrak'
 export type StatusPembayaran = 'pending' | 'approved' | 'rejected'
-export type StatusSurat = 'pending' | 'approved' | 'rejected'
+export type StatusSurat = 'pending' | 'approved_rt' | 'approved' | 'rejected'
 export type TipeCashflow = 'masuk' | 'keluar'
 export type StatusLangganan = 'trial' | 'aktif' | 'nonaktif'
 
@@ -73,6 +73,32 @@ export interface Cashflow {
   created_at: string
 }
 
+export interface LetterDataPayload {
+  tempat_lahir?: string
+  tanggal_lahir?: string
+  jenis_kelamin?: 'Laki-Laki' | 'Perempuan' | string
+  agama?: string
+  kewarganegaraan?: string
+  alamat_ktp?: string
+  pekerjaan?: string
+  blok_rumah?: string
+  no_rumah?: string
+  // Khusus SKU
+  nama_usaha?: string
+  // Khusus Keterangan Kematian
+  hari_meninggal?: string
+  sebab_meninggal?: string
+  tempat_meninggal?: string
+  // Khusus Keterangan Pindah
+  alamat_tujuan?: string
+  alasan_pindah?: string
+  jumlah_pengikut?: string
+  // Khusus Surat Himbauan / Edaran
+  perihal?: string
+  kepada?: string
+  isi_surat?: string
+}
+
 export interface Letter {
   id: string
   perumahan_id: string
@@ -82,6 +108,14 @@ export interface Letter {
   status: StatusSurat
   pdf_url: string | null
   reviewed_by: string | null
+  nomor_surat?: string | null
+  data_surat?: LetterDataPayload | null
+  butuh_rw?: boolean
+  rt_approved_by?: string | null
+  rt_approved_at?: string | null
+  rw_approved_by?: string | null
+  rw_approved_at?: string | null
+  catatan_penolakan?: string | null
   created_at: string
   updated_at: string
 }

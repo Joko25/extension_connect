@@ -49,6 +49,7 @@ const ROLE_LABELS: Record<Role, string> = {
   sekretaris: 'Sekretaris',
   humas: 'Humas',
   ketua_rt: 'Ketua RT',
+  ketua_rw: 'Ketua RW',
   super_admin: 'Super Admin',
 }
 
@@ -56,7 +57,7 @@ const ROLE_LABELS: Record<Role, string> = {
 type AssignableRole = Exclude<Role, 'super_admin'>
 
 const ASSIGNABLE_ROLES: AssignableRole[] = [
-  'warga', 'bendahara', 'sekretaris', 'humas', 'ketua_rt',
+  'warga', 'bendahara', 'sekretaris', 'humas', 'ketua_rt', 'ketua_rw',
 ]
 
 const ROLE_BADGE_VARIANTS: Record<Role, string> = {
@@ -65,6 +66,7 @@ const ROLE_BADGE_VARIANTS: Record<Role, string> = {
   sekretaris: 'bg-blue-500/15 text-blue-600 border-blue-200',
   humas: 'bg-purple-50 text-purple-700 border-purple-200',
   ketua_rt: 'bg-amber-50 text-amber-700 border-amber-200',
+  ketua_rw: 'bg-indigo-50 text-indigo-700 border-indigo-200',
   super_admin: 'bg-slate-900 text-white border-slate-900',
 }
 
@@ -209,7 +211,7 @@ function ModalDetailWarga({
 // ─── Modal: Ubah Role ─────────────────────────────────────────────────────────
 
 const roleSchema = z.object({
-  role: z.enum(['warga', 'bendahara', 'sekretaris', 'humas', 'ketua_rt']),
+  role: z.enum(['warga', 'bendahara', 'sekretaris', 'humas', 'ketua_rt', 'ketua_rw']),
 })
 
 function ModalUbahRole({

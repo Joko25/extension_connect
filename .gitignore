@@ -40,3 +40,6 @@ Thumbs.db
 
 # Supabase CLI temp
 supabase/.temp/
+
+# Contoh surat lokal (berisi data pribadi warga — jangan commit)
+src/assets/example/

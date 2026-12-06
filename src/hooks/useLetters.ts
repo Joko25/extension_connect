@@ -1,18 +1,23 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
-import type { Letter, StatusSurat } from '@/types/database.types'
+import type { Letter, LetterDataPayload, StatusSurat } from '@/types/database.types'
+import type { SuratConfig } from '@/modules/letters/config'
+import { generateLetterPdfBlob } from '@/modules/letters/generatePdf'
 
 export const GENERATED_PDF_BUCKET = 'generated-pdfs'
 
 export const JENIS_SURAT_LIST = [
   'Surat Keterangan Domisili',
   'Surat Pengantar KTP',
+  'Surat Keterangan Usaha (SKU)',
   'Surat Keterangan Kematian',
-  'Surat Keterangan Usaha',
+  'Surat Keterangan Pindah',
   'Surat Pengantar Nikah',
   'Surat Keterangan Tidak Mampu',
   'Lainnya',
 ] as const
+
+export const JENIS_SURAT_PENGURUS = 'Surat Himbauan / Edaran'
 
 // ─── Query Keys ──────────────────────────────────────────────────────────────
 
@@ -33,6 +38,8 @@ export interface CreateLetterPayload {
   profileId: string
   jenisSurat: string
   keterangan: string
+  dataSurat?: LetterDataPayload
+  butuhRw?: boolean
 }
 
 export interface UpdateLetterStatusPayload {
@@ -40,13 +47,19 @@ export interface UpdateLetterStatusPayload {
   status: StatusSurat
   reviewerId: string
   pdfUrl?: string | null
+  catatanPenolakan?: string | null
+}
+
+export interface ApproveLetterStagePayload {
+  letter: LetterWithProfile
+  reviewerId: string
+  config: SuratConfig
+  butuhRw?: boolean
+  manualNomorSurat?: string
 }
 
 // ─── Hooks ───────────────────────────────────────────────────────────────────
 
-/**
- * Riwayat permohonan surat milik warga yang sedang login
- */
 export function useMyLetters(profileId: string | null | undefined) {
   return useQuery({
     queryKey: letterKeys.mine(profileId ?? ''),
@@ -65,9 +78,6 @@ export function useMyLetters(profileId: string | null | undefined) {
   })
 }
 
-/**
- * Semua permohonan surat (admin: sekretaris/ketua_rt)
- */
 export function useAllLetters(status?: StatusSurat) {
   return useQuery({
     queryKey: [...letterKeys.list(), status ?? 'all'],
@@ -94,9 +104,6 @@ export function useAllLetters(status?: StatusSurat) {
   })
 }
 
-/**
- * Signed URL untuk PDF surat (private bucket generated-pdfs)
- */
 export function useLetterPdfUrl(path: string | null | undefined) {
   return useQuery({
     queryKey: letterKeys.pdfUrl(path ?? ''),
@@ -116,30 +123,159 @@ export function useLetterPdfUrl(path: string | null | undefined) {
 
 // ─── Mutations ───────────────────────────────────────────────────────────────
 
-/**
- * Warga aktif membuat permohonan surat baru
- */
 export function useCreateLetter() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async ({ profileId, jenisSurat, keterangan }: CreateLetterPayload) => {
+    mutationFn: async ({
+      profileId,
+      jenisSurat,
+      keterangan,
+      dataSurat,
+      butuhRw = true,
+    }: CreateLetterPayload) => {
       const { error } = await supabase.from('letters').insert({
         profile_id: profileId,
         jenis_surat: jenisSurat,
         keterangan,
+        data_surat: dataSurat ?? {},
+        butuh_rw: butuhRw,
         status: 'pending',
       })
       if (error) throw new Error(error.message)
     },
     onSuccess: (_data, vars) => {
       qc.invalidateQueries({ queryKey: letterKeys.mine(vars.profileId) })
+      qc.invalidateQueries({ queryKey: letterKeys.list() })
     },
   })
 }
 
 /**
- * Admin update status permohonan (approve/reject) + opsional attach PDF
+ * Tahap 1: Approval RT (Ketua RT / Sekretaris)
+ * - Menerbitkan nomor surat otomatis lewat RPC `next_nomor_surat` (reset bulanan/tahunan)
+ * - Generate PDF otomatis dengan TTD & Stempel RT
+ * - Jika butuhRw = true → status `approved_rt` (menunggu RW); jika false → langsung `approved`
  */
+export function useApproveLetterRt() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({
+      letter,
+      reviewerId,
+      config,
+      butuhRw = true,
+      manualNomorSurat,
+    }: ApproveLetterStagePayload) => {
+      let nomorSurat = manualNomorSurat?.trim() || letter.nomor_surat || ''
+
+      if (!nomorSurat) {
+        const { data: generatedNo, error: rpcErr } = await supabase.rpc('next_nomor_surat', {
+          p_format: config.format_nomor,
+          p_kode_rt: config.kode_rt,
+          p_reset: config.reset_nomor,
+        })
+        if (rpcErr) throw new Error(`Gagal membuat nomor surat: ${rpcErr.message}`)
+        nomorSurat = String(generatedNo)
+      }
+
+      const blob = await generateLetterPdfBlob({
+        jenisSurat: letter.jenis_surat,
+        keterangan: letter.keterangan,
+        nomorSurat,
+        tanggalSurat: new Date(),
+        namaWarga: letter.profile.nama_lengkap,
+        nikWarga: letter.profile.nik,
+        data: letter.data_surat ?? {},
+        config,
+        showRtSignature: true,
+        showRwSignature: false,
+        butuhRw,
+      })
+
+      const pdfPath = `${letter.profile.user_id}/${letter.id}.pdf`
+      const { error: upErr } = await supabase.storage
+        .from(GENERATED_PDF_BUCKET)
+        .upload(pdfPath, blob, { upsert: true, contentType: 'application/pdf' })
+      if (upErr) throw new Error(`Gagal mengunggah PDF: ${upErr.message}`)
+
+      const nextStatus: StatusSurat = butuhRw ? 'approved_rt' : 'approved'
+      const now = new Date().toISOString()
+
+      const { error: dbErr } = await supabase
+        .from('letters')
+        .update({
+          status: nextStatus,
+          nomor_surat: nomorSurat,
+          butuh_rw: butuhRw,
+          rt_approved_by: reviewerId,
+          rt_approved_at: now,
+          reviewed_by: reviewerId,
+          pdf_url: pdfPath,
+        })
+        .eq('id', letter.id)
+
+      if (dbErr) throw new Error(dbErr.message)
+      return { nomorSurat, pdfPath, status: nextStatus }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: letterKeys.all })
+    },
+  })
+}
+
+/**
+ * Tahap 2: Approval RW (Ketua RW / Ketua RT)
+ * - Regenerate PDF final dengan TTD & Stempel RT + TTD & Stempel RW
+ * - Status berubah menjadi `approved` (selesai & siap diunduh warga)
+ */
+export function useApproveLetterRw() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ letter, reviewerId, config }: ApproveLetterStagePayload) => {
+      const nomorSurat = letter.nomor_surat || ''
+      const tanggalSurat = letter.rt_approved_at ? new Date(letter.rt_approved_at) : new Date()
+
+      const blob = await generateLetterPdfBlob({
+        jenisSurat: letter.jenis_surat,
+        keterangan: letter.keterangan,
+        nomorSurat,
+        tanggalSurat,
+        namaWarga: letter.profile.nama_lengkap,
+        nikWarga: letter.profile.nik,
+        data: letter.data_surat ?? {},
+        config,
+        showRtSignature: true,
+        showRwSignature: true,
+        butuhRw: true,
+      })
+
+      const pdfPath = `${letter.profile.user_id}/${letter.id}.pdf`
+      const { error: upErr } = await supabase.storage
+        .from(GENERATED_PDF_BUCKET)
+        .upload(pdfPath, blob, { upsert: true, contentType: 'application/pdf' })
+      if (upErr) throw new Error(`Gagal mengunggah PDF final: ${upErr.message}`)
+
+      const now = new Date().toISOString()
+      const { error: dbErr } = await supabase
+        .from('letters')
+        .update({
+          status: 'approved',
+          rw_approved_by: reviewerId,
+          rw_approved_at: now,
+          reviewed_by: reviewerId,
+          pdf_url: pdfPath,
+        })
+        .eq('id', letter.id)
+
+      if (dbErr) throw new Error(dbErr.message)
+      return { pdfPath }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: letterKeys.all })
+    },
+  })
+}
+
 export function useUpdateLetterStatus() {
   const qc = useQueryClient()
   return useMutation({
@@ -148,6 +284,7 @@ export function useUpdateLetterStatus() {
       status,
       reviewerId,
       pdfUrl,
+      catatanPenolakan,
     }: UpdateLetterStatusPayload) => {
       const { error } = await supabase
         .from('letters')
@@ -155,6 +292,7 @@ export function useUpdateLetterStatus() {
           status,
           reviewed_by: reviewerId,
           ...(pdfUrl !== undefined ? { pdf_url: pdfUrl } : {}),
+          ...(catatanPenolakan !== undefined ? { catatan_penolakan: catatanPenolakan } : {}),
         })
         .eq('id', letterId)
 

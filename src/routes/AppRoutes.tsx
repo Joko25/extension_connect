@@ -17,6 +17,7 @@ import Konfigurasi from '@/pages/bendahara/Konfigurasi'
 import MasterDataWarga from '@/pages/admin/MasterDataWarga'
 import VerifikasiWarga from '@/pages/admin/VerifikasiWarga'
 import SuratMenyurat from '@/pages/admin/SuratMenyurat'
+import KonfigurasiSurat from '@/pages/admin/KonfigurasiSurat'
 import BuatPengumuman from '@/pages/humas/BuatPengumuman'
 import ProtectedRoute from '@/components/layout/ProtectedRoute'
 import AppLayout from '@/components/layout/AppLayout'
@@ -114,8 +115,16 @@ export default function AppRoutes() {
         <Route
           path="/admin/surat"
           element={
-            <ProtectedRoute allowedRoles={['sekretaris', 'ketua_rt']}>
+            <ProtectedRoute allowedRoles={['sekretaris', 'ketua_rt', 'ketua_rw']}>
               <SuratMenyurat />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/surat-config"
+          element={
+            <ProtectedRoute allowedRoles={['sekretaris', 'ketua_rt', 'ketua_rw']}>
+              <KonfigurasiSurat />
             </ProtectedRoute>
           }
         />

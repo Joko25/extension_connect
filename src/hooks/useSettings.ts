@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
 import { fetchPerumahanBySlug, getPerumahanSlug } from '@/lib/tenant'
+import { parseSuratConfig, type SuratConfig } from '@/modules/letters/config'
 
 export const settingsKeys = {
   all: ['settings'] as const,
@@ -15,6 +16,7 @@ export const SETTING_KEYS = {
   SALDO_AWAL: 'saldo_awal',         // string angka
   NAMA_PERUMAHAN: 'nama_perumahan', // nama komplek/perumahan
   ALAMAT_PERUMAHAN: 'alamat_perumahan', // alamat lengkap
+  SURAT_CONFIG: 'surat_config', // JSON: SuratConfig (kop, logo, TTD, stempel, format nomor)
 } as const
 
 // ─── Tipe ────────────────────────────────────────────────────────────────────
@@ -93,6 +95,14 @@ export function usePerumahan() {
     nama: data?.[SETTING_KEYS.NAMA_PERUMAHAN] ?? '',
     alamat: data?.[SETTING_KEYS.ALAMAT_PERUMAHAN] ?? '',
   }
+}
+
+/**
+ * Konfigurasi Kop Surat, Logo, TTD, Stempel, dan Format Nomor Surat
+ */
+export function useSuratConfig(): SuratConfig {
+  const { data } = useSettings()
+  return parseSuratConfig(data?.[SETTING_KEYS.SURAT_CONFIG])
 }
 
 /**

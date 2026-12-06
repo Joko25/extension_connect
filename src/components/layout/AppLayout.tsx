@@ -35,6 +35,7 @@ const ROLE_LABELS: Record<Role, string> = {
   sekretaris: 'Sekretaris',
   humas: 'Humas',
   ketua_rt: 'Ketua RT',
+  ketua_rw: 'Ketua RW',
   super_admin: 'Super Admin',
 }
 
@@ -44,6 +45,7 @@ const ROLE_BADGE: Record<Role, string> = {
   sekretaris: 'bg-blue-50 text-blue-700 border-blue-200',
   humas: 'bg-purple-50 text-purple-700 border-purple-200',
   ketua_rt: 'bg-amber-50 text-amber-700 border-amber-200',
+  ketua_rw: 'bg-indigo-50 text-indigo-700 border-indigo-200',
   super_admin: 'bg-slate-900 text-white border-slate-900',
 }
 
@@ -63,7 +65,7 @@ interface MenuSection {
   roles?: Role[]
 }
 
-const ALL_ROLES: Role[] = ['warga', 'bendahara', 'sekretaris', 'humas', 'ketua_rt']
+const ALL_ROLES: Role[] = ['warga', 'bendahara', 'sekretaris', 'humas', 'ketua_rt', 'ketua_rw']
 
 const MENU_SECTIONS: MenuSection[] = [
   {
@@ -88,11 +90,12 @@ const MENU_SECTIONS: MenuSection[] = [
   },
   {
     title: 'Admin',
-    roles: ['sekretaris', 'ketua_rt'],
+    roles: ['sekretaris', 'ketua_rt', 'ketua_rw'],
     items: [
-      { to: '/admin/warga', label: 'Master Data Warga', icon: <Users className="w-4 h-4" /> },
-      { to: '/admin/verifikasi', label: 'Verifikasi Warga Baru', icon: <UserCheck className="w-4 h-4" />, badgeKey: 'verifikasi' },
-      { to: '/admin/surat', label: 'Surat Menyurat', icon: <FolderOpen className="w-4 h-4" />, badgeKey: 'surat' },
+      { to: '/admin/warga', label: 'Master Data Warga', icon: <Users className="w-4 h-4" />, roles: ['sekretaris', 'ketua_rt'] },
+      { to: '/admin/verifikasi', label: 'Verifikasi Warga Baru', icon: <UserCheck className="w-4 h-4" />, badgeKey: 'verifikasi', roles: ['sekretaris', 'ketua_rt'] },
+      { to: '/admin/surat', label: 'Surat Menyurat', icon: <FolderOpen className="w-4 h-4" />, badgeKey: 'surat', roles: ['sekretaris', 'ketua_rt', 'ketua_rw'] },
+      { to: '/admin/surat-config', label: 'Konfigurasi Surat', icon: <FileText className="w-4 h-4" />, roles: ['sekretaris', 'ketua_rt', 'ketua_rw'] },
     ],
   },
   {
@@ -139,8 +142,10 @@ async function fetchCount(
  */
 function useMenuBadgeCounts(role: Role | undefined): MenuBadges {
   const adminRoles = ['sekretaris', 'ketua_rt']
+  const suratRoles = ['sekretaris', 'ketua_rt', 'ketua_rw']
   const bendaharaRoles = ['bendahara', 'ketua_rt']
   const isAdmin = role ? adminRoles.includes(role) : false
+  const isSuratAdmin = role ? suratRoles.includes(role) : false
   const isBendahara = role ? bendaharaRoles.includes(role) : false
 
   const verifikasi = useQuery({
@@ -150,10 +155,11 @@ function useMenuBadgeCounts(role: Role | undefined): MenuBadges {
     staleTime: 1000 * 30,
   })
 
+  const suratStatusTarget = role === 'ketua_rw' ? 'approved_rt' : 'pending'
   const surat = useQuery({
-    queryKey: ['menu-badges', 'surat'],
-    queryFn: () => fetchCount('letters', 'status', 'pending'),
-    enabled: isAdmin,
+    queryKey: ['menu-badges', 'surat', suratStatusTarget],
+    queryFn: () => fetchCount('letters', 'status', suratStatusTarget),
+    enabled: isSuratAdmin,
     staleTime: 1000 * 30,
   })
 
