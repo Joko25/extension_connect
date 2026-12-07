@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -104,6 +104,8 @@ function FileField({
 
 export default function Daftar() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const initialKode = (searchParams.get('kode') ?? '').trim().toUpperCase()
   const { signUpWithEmail } = useAuth()
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
@@ -194,7 +196,10 @@ export default function Daftar() {
     formState: { errors, isSubmitting },
   } = useForm<DaftarFormData>({
     resolver: zodResolver(daftarSchema),
-    defaultValues: { status_tinggal: 'tetap' },
+    defaultValues: {
+      status_tinggal: 'tetap',
+      kode_undangan: initialKode,
+    },
   })
 
   const statusTinggal = watch('status_tinggal')

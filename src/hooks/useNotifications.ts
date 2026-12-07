@@ -164,7 +164,8 @@ export function useWebPushSubscription() {
   const [isSubscribed, setIsSubscribed] = useState(false)
   const [loading, setLoading] = useState(false)
 
-  const vapidPublicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined
+  const rawVapidKey = (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined) ?? ''
+  const vapidPublicKey = rawVapidKey.trim().replace(/^["']|["']$/g, '') || undefined
 
   useEffect(() => {
     if (!supported) return
@@ -227,9 +228,13 @@ export function useWebPushSubscription() {
       setIsSubscribed(true)
       return { ok: true, message: 'Push notifikasi berhasil diaktifkan di perangkat ini!' }
     } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Gagal mengaktifkan push notifikasi'
+      const hint = msg.toLowerCase().includes('push service error')
+        ? 'Push service diblokir browser. Pastikan tidak di mode Incognito, atau jika memakai Brave aktifkan "Use Google services for push messaging" di brave://settings/privacy.'
+        : msg
       return {
         ok: false,
-        message: err instanceof Error ? err.message : 'Gagal mengaktifkan push notifikasi',
+        message: hint,
       }
     } finally {
       setLoading(false)

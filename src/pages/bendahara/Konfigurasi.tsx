@@ -295,13 +295,19 @@ export default function Konfigurasi() {
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={!perumahanSlug}
-                  onClick={() =>
+                  disabled={!kodeUndangan.trim()}
+                  onClick={() => {
+                    const cleanKode = kodeUndangan.trim().toUpperCase()
+                    const params = new URLSearchParams()
+                    if (perumahanSlug && perumahanSlug !== 'default') {
+                      params.set('p', perumahanSlug)
+                    }
+                    params.set('kode', cleanKode)
                     handleCopyText(
-                      `${window.location.origin}/daftar?p=${perumahanSlug}`,
+                      `${window.location.origin}/daftar?${params.toString()}`,
                       'Link pendaftaran'
                     )
-                  }
+                  }}
                   className="border-slate-300 text-slate-700 shrink-0"
                 >
                   <Link2 className="w-4 h-4 mr-1.5" />
