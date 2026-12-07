@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase'
 import type { Letter, LetterDataPayload, StatusSurat } from '@/types/database.types'
 import type { SuratConfig } from '@/modules/letters/config'
 import { generateLetterPdfBlob } from '@/modules/letters/generatePdf'
+import { sendNotification } from '@/hooks/useNotifications'
 
 export const GENERATED_PDF_BUCKET = 'generated-pdfs'
 
@@ -146,6 +147,13 @@ export function useCreateLetter() {
     onSuccess: (_data, vars) => {
       qc.invalidateQueries({ queryKey: letterKeys.mine(vars.profileId) })
       qc.invalidateQueries({ queryKey: letterKeys.list() })
+      sendNotification({
+        title: `Permohonan ${vars.jenisSurat}`,
+        body: vars.keterangan,
+        url: '/admin/surat',
+        type: 'surat',
+        roles: ['sekretaris', 'ketua_rt'],
+      })
     },
   })
 }
@@ -217,8 +225,27 @@ export function useApproveLetterRt() {
       if (dbErr) throw new Error(dbErr.message)
       return { nomorSurat, pdfPath, status: nextStatus }
     },
-    onSuccess: () => {
+    onSuccess: (res, vars) => {
       qc.invalidateQueries({ queryKey: letterKeys.all })
+      if (vars.butuhRw !== false) {
+        sendNotification({
+          title: `Menunggu Approval RW: ${vars.letter.jenis_surat}`,
+          body: `Surat No. ${res.nomorSurat} atas nama ${vars.letter.profile.nama_lengkap} telah disetujui RT.`,
+          url: '/admin/surat',
+          type: 'approval',
+          roles: ['ketua_rw'],
+        })
+      }
+      sendNotification({
+        title: vars.butuhRw !== false ? 'Surat Disetujui RT' : 'Surat Anda Sudah Selesai!',
+        body:
+          vars.butuhRw !== false
+            ? `${vars.letter.jenis_surat} (${res.nomorSurat}) disetujui RT dan sedang menunggu persetujuan Ketua RW.`
+            : `${vars.letter.jenis_surat} (${res.nomorSurat}) sudah selesai dan PDF siap diunduh.`,
+        url: '/surat',
+        type: 'surat',
+        profileIds: [vars.letter.profile_id],
+      })
     },
   })
 }
@@ -270,8 +297,15 @@ export function useApproveLetterRw() {
       if (dbErr) throw new Error(dbErr.message)
       return { pdfPath }
     },
-    onSuccess: () => {
+    onSuccess: (_res, vars) => {
       qc.invalidateQueries({ queryKey: letterKeys.all })
+      sendNotification({
+        title: 'Surat Resmi Siap Diunduh!',
+        body: `${vars.letter.jenis_surat} (${vars.letter.nomor_surat ?? ''}) telah disetujui Ketua RT & RW.`,
+        url: '/surat',
+        type: 'approval',
+        profileIds: [vars.letter.profile_id],
+      })
     },
   })
 }

@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
+import { sendNotification } from '@/hooks/useNotifications'
 import type { Contribution, ContributionWithProfile, StatusPembayaran } from '@/types/database.types'
 
 // ─── Query Keys ──────────────────────────────────────────────────────────────
@@ -197,9 +198,16 @@ export function useSubmitIuran() {
         throw new Error(`Gagal menyimpan data: ${insertError.message}`)
       }
     },
-    onSuccess: (_data, { profileId }) => {
+    onSuccess: (_data, { profileId, bulanTahun, nominal }) => {
       qc.invalidateQueries({ queryKey: iuranKeys.mine(profileId) })
       qc.invalidateQueries({ queryKey: iuranKeys.pending() })
+      sendNotification({
+        title: 'Bukti Iuran Baru Menunggu Verifikasi',
+        body: `Pembayaran iuran periode ${bulanTahun} sebesar Rp ${Number(nominal).toLocaleString('id-ID')}.`,
+        url: '/bendahara/iuran',
+        type: 'iuran',
+        roles: ['bendahara', 'ketua_rt'],
+      })
     },
   })
 }

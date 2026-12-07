@@ -26,6 +26,7 @@ import { BRAND } from '@/config/brand'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import NotificationBell from '@/components/NotificationBell'
 
 // ─── Role metadata ────────────────────────────────────────────────────────────
 
@@ -364,8 +365,9 @@ export default function AppLayout() {
             </h1>
           </div>
 
-          {/* Kanan: user + logout */}
-          <div className="flex items-center gap-3">
+          {/* Kanan: notifikasi + user */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            <NotificationBell />
             <NavLink
               to="/profile"
               className="flex items-center gap-2.5 rounded-lg px-2 py-1 transition-colors hover:bg-slate-50"

@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
+import { sendNotification } from '@/hooks/useNotifications'
 import type { ThreadWithAuthor } from '@/types/database.types'
 
 export const THREAD_ATTACHMENT_BUCKET = 'thread-attachments'
@@ -141,8 +142,17 @@ export function useCreateThread() {
         throw new Error(error.message)
       }
     },
-    onSuccess: () => {
+    onSuccess: (_data, vars) => {
       qc.invalidateQueries({ queryKey: threadKeys.all })
+      if (vars.kategori === 'security') {
+        sendNotification({
+          title: 'Laporan Security Baru',
+          body: vars.konten.slice(0, 140),
+          url: '/threads',
+          type: 'security',
+          roles: ['ketua_rt', 'ketua_rw', 'sekretaris'],
+        })
+      }
     },
   })
 }

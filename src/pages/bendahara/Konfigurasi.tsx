@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Landmark, Wallet, Save, Loader2, Building2, CreditCard, User, PiggyBank, AlertTriangle, RotateCcw, Home } from 'lucide-react'
+import { Landmark, Wallet, Save, Loader2, Building2, CreditCard, User, PiggyBank, AlertTriangle, RotateCcw, Home, KeyRound, Copy, Link2 } from 'lucide-react'
 import {
   useSettings, useSaveSettings, SETTING_KEYS, parseIuranRekening,
 } from '@/hooks/useSettings'
@@ -33,6 +33,53 @@ export default function Konfigurasi() {
   // Perumahan
   const [namaPerumahan, setNamaPerumahan] = useState('')
   const [alamatPerumahan, setAlamatPerumahan] = useState('')
+
+  // Kode Undangan Pendaftaran Warga
+  const [perumahanSlug, setPerumahanSlug] = useState('')
+  const [kodeUndangan, setKodeUndangan] = useState('')
+  const [savingKode, setSavingKode] = useState(false)
+
+  useEffect(() => {
+    supabase.rpc('get_my_perumahan_invite').then(({ data }) => {
+      const row = Array.isArray(data) ? data[0] : data
+      if (row) {
+        setPerumahanSlug(row.slug ?? '')
+        setKodeUndangan(row.kode_undangan ?? '')
+      }
+    })
+  }, [])
+
+  async function handleSaveKodeUndangan() {
+    if (kodeUndangan.trim().length < 4) {
+      toast({ title: 'Kode minimal 4 karakter', variant: 'destructive' })
+      return
+    }
+    setSavingKode(true)
+    try {
+      const { data, error } = await supabase.rpc('update_my_kode_undangan', {
+        p_kode: kodeUndangan.trim(),
+      })
+      if (error) throw new Error(error.message)
+      setKodeUndangan(String(data))
+      toast({
+        title: 'Kode undangan diperbarui',
+        description: `Kode baru: ${data}. Bagikan ke warga untuk mendaftar.`,
+      })
+    } catch (err) {
+      toast({
+        title: 'Gagal menyimpan kode undangan',
+        description: err instanceof Error ? err.message : 'Pastikan migrasi 028 sudah dijalankan di Supabase.',
+        variant: 'destructive',
+      })
+    } finally {
+      setSavingKode(false)
+    }
+  }
+
+  function handleCopyText(text: string, label: string) {
+    navigator.clipboard.writeText(text)
+    toast({ title: `${label} disalin`, description: text })
+  }
 
   // Isi form dari data settings saat tersedia
   useEffect(() => {
@@ -210,6 +257,67 @@ export default function Konfigurasi() {
                 >
                   {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
                   Simpan Detail Perumahan
+                </Button>
+              </div>
+            </section>
+
+            {/* Kode Undangan Pendaftaran Warga */}
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 bg-amber-500/15 rounded-xl flex items-center justify-center shrink-0">
+                  <KeyRound className="w-4 h-4 text-amber-600" />
+                </div>
+                <div>
+                  <h2 className="text-base font-semibold text-slate-900">Kode Undangan Pendaftaran Warga</h2>
+                  <p className="text-slate-500 text-xs mt-0.5">
+                    Kode yang dimasukkan warga saat mendaftar di halaman <code>/daftar</code> agar masuk ke perumahan ini.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <Input
+                  value={kodeUndangan}
+                  onChange={(e) => setKodeUndangan(e.target.value.toUpperCase())}
+                  placeholder="Contoh: FLOWERVILLE"
+                  className="bg-slate-100 border-slate-300 text-slate-900 font-mono font-bold tracking-wider uppercase"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!kodeUndangan}
+                  onClick={() => handleCopyText(kodeUndangan, 'Kode undangan')}
+                  className="border-slate-300 text-slate-700 shrink-0"
+                >
+                  <Copy className="w-4 h-4 mr-1.5" />
+                  Salin Kode
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!perumahanSlug}
+                  onClick={() =>
+                    handleCopyText(
+                      `${window.location.origin}/daftar?p=${perumahanSlug}`,
+                      'Link pendaftaran'
+                    )
+                  }
+                  className="border-slate-300 text-slate-700 shrink-0"
+                >
+                  <Link2 className="w-4 h-4 mr-1.5" />
+                  Salin Link Daftar
+                </Button>
+              </div>
+
+              <div className="flex justify-end">
+                <Button
+                  type="button"
+                  onClick={handleSaveKodeUndangan}
+                  disabled={savingKode}
+                  className="bg-amber-600 hover:bg-amber-500 text-white"
+                >
+                  {savingKode ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+                  Simpan Kode Undangan
                 </Button>
               </div>
             </section>

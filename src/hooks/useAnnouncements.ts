@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
+import { sendNotification } from '@/hooks/useNotifications'
 import type { Announcement } from '@/types/database.types'
 
 export const FLYER_BUCKET = 'announcement-flyers'
@@ -73,8 +74,15 @@ export function usePublishAnnouncement() {
 
       if (error) throw new Error(error.message)
     },
-    onSuccess: () => {
+    onSuccess: (_data, vars) => {
       qc.invalidateQueries({ queryKey: announcementKeys.all })
+      sendNotification({
+        title: `Pengumuman: ${vars.judul}`,
+        body: vars.isi.slice(0, 140),
+        url: '/',
+        type: 'pengumuman',
+        allWarga: true,
+      })
     },
   })
 }
