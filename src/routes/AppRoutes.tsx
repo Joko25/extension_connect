@@ -18,6 +18,7 @@ import MasterDataWarga from '@/pages/admin/MasterDataWarga'
 import VerifikasiWarga from '@/pages/admin/VerifikasiWarga'
 import SuratMenyurat from '@/pages/admin/SuratMenyurat'
 import KonfigurasiSurat from '@/pages/admin/KonfigurasiSurat'
+import KelolaPerumahan from '@/pages/superadmin/KelolaPerumahan'
 import BuatPengumuman from '@/pages/humas/BuatPengumuman'
 import ProtectedRoute from '@/components/layout/ProtectedRoute'
 import AppLayout from '@/components/layout/AppLayout'
@@ -135,6 +136,16 @@ export default function AppRoutes() {
           element={
             <ProtectedRoute allowedRoles={['humas', 'ketua_rt']}>
               <BuatPengumuman />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Super Admin (Platform Multi-Tenant) */}
+        <Route
+          path="/super-admin"
+          element={
+            <ProtectedRoute allowedRoles={['super_admin']}>
+              <KelolaPerumahan />
             </ProtectedRoute>
           }
         />

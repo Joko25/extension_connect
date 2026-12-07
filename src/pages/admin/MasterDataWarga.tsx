@@ -38,10 +38,6 @@ import {
   type ProfileWithHouse,
 } from '@/hooks/useWarga'
 import type { Role, StatusTinggal } from '@/types/database.types'
-import {
-  BLOK_RUMAH_LIST, BLOK_RUMAH_RANGE, isValidBlokRumah, isValidNoRumah,
-  type BlokRumah,
-} from '@/lib/blokRumah'
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -323,25 +319,13 @@ function ModalUbahRole({
 
 // ─── Modal: Edit Rumah ────────────────────────────────────────────────────────
 
-const houseSchema = z
-  .object({
-    blok_rumah: z.string().min(1, 'Blok rumah wajib diisi'),
-    no_rumah: z.string().min(1, 'Nomor rumah wajib diisi'),
-    status_tinggal: z.enum(['tetap', 'kontrak']),
-    nama_pemilik: z.string().optional(),
-    no_hp_pemilik: z.string().optional(),
-  })
-  .superRefine((data, ctx) => {
-    const blok = data.blok_rumah.toUpperCase()
-    if (!isValidBlokRumah(blok)) {
-      ctx.addIssue({ code: 'custom', path: ['blok_rumah'], message: 'Blok rumah hanya HA atau HB' })
-      return
-    }
-    if (!isValidNoRumah(blok, data.no_rumah)) {
-      const r = BLOK_RUMAH_RANGE[blok as BlokRumah]
-      ctx.addIssue({ code: 'custom', path: ['no_rumah'], message: `Nomor rumah blok ${blok} berkisar ${r.min}-${r.max}` })
-    }
-  })
+const houseSchema = z.object({
+  blok_rumah: z.string().min(1, 'Blok rumah wajib diisi'),
+  no_rumah: z.string().min(1, 'Nomor rumah wajib diisi'),
+  status_tinggal: z.enum(['tetap', 'kontrak']),
+  nama_pemilik: z.string().optional(),
+  no_hp_pemilik: z.string().optional(),
+})
 type HouseFormData = z.infer<typeof houseSchema>
 
 function ModalEditRumah({
@@ -355,6 +339,7 @@ function ModalEditRumah({
 }) {
   const updateHouse = useUpdateWargaHouse()
   const unlinkHouse = useUnlinkWargaHouse()
+  const { data: blokList = [] } = useBlokRumahList()
   const {
     register,
     handleSubmit,
@@ -484,19 +469,27 @@ function ModalEditRumah({
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label className="text-slate-800 text-xs">Blok Rumah</Label>
-              <Select
-                value={watch('blok_rumah')?.toUpperCase() || ''}
-                onValueChange={(v) => setValue('blok_rumah', v, { shouldValidate: true })}
-              >
-                <SelectTrigger className="bg-slate-100 border-slate-300 text-slate-900">
-                  <SelectValue placeholder="Pilih blok" />
-                </SelectTrigger>
-                <SelectContent className="bg-white border-slate-200">
-                  {BLOK_RUMAH_LIST.map((b) => (
-                    <SelectItem key={b} value={b} className="text-slate-900 focus:bg-slate-100">{b}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {blokList.length > 0 ? (
+                <Select
+                  value={watch('blok_rumah')?.toUpperCase() || ''}
+                  onValueChange={(v) => setValue('blok_rumah', v, { shouldValidate: true })}
+                >
+                  <SelectTrigger className="bg-slate-100 border-slate-300 text-slate-900">
+                    <SelectValue placeholder="Pilih blok" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white border-slate-200">
+                    {blokList.map((b) => (
+                      <SelectItem key={b} value={b} className="text-slate-900 focus:bg-slate-100">{b}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <Input
+                  {...register('blok_rumah')}
+                  placeholder="Contoh: A / HA"
+                  className="bg-slate-100 border-slate-300 text-slate-900 uppercase"
+                />
+              )}
               {errors.blok_rumah && <p className="text-red-600 text-xs">{errors.blok_rumah.message}</p>}
             </div>
             <div className="space-y-1.5">
@@ -701,17 +694,6 @@ const addWargaSchema = z
     no_rumah: z.string().min(1, 'Nomor rumah wajib diisi'),
     status_tinggal: z.enum(['tetap', 'kontrak']),
   })
-  .superRefine((data, ctx) => {
-    const blok = data.blok_rumah.toUpperCase()
-    if (!isValidBlokRumah(blok)) {
-      ctx.addIssue({ code: 'custom', path: ['blok_rumah'], message: 'Blok rumah hanya HA atau HB' })
-      return
-    }
-    if (!isValidNoRumah(blok, data.no_rumah)) {
-      const r = BLOK_RUMAH_RANGE[blok as BlokRumah]
-      ctx.addIssue({ code: 'custom', path: ['no_rumah'], message: `Nomor rumah blok ${blok} berkisar ${r.min}-${r.max}` })
-    }
-  })
   .refine((d) => d.password === d.konfirmasi_password, {
     message: 'Password tidak sama',
     path: ['konfirmasi_password'],
@@ -792,6 +774,7 @@ function ModalTambahWarga({
   onClose: () => void
 }) {
   const addWarga = useAddWargaManual()
+  const { data: blokList = [] } = useBlokRumahList()
   const [ktpFile, setKtpFile] = useState<File | null>(null)
   const [kkFile, setKkFile] = useState<File | null>(null)
   const [fileError, setFileError] = useState<string | null>(null)
@@ -996,19 +979,27 @@ function ModalTambahWarga({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-2">
                 <Label className="text-slate-800">Blok</Label>
-                <Select
-                  value={blokRumah?.toUpperCase() || ''}
-                  onValueChange={(v) => setValue('blok_rumah', v, { shouldValidate: true })}
-                >
-                  <SelectTrigger className="bg-slate-100 border-slate-300 text-slate-900">
-                    <SelectValue placeholder="Pilih blok" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-white border-slate-200">
-                    {BLOK_RUMAH_LIST.map((b) => (
-                      <SelectItem key={b} value={b} className="text-slate-900 focus:bg-slate-100">{b}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                {blokList.length > 0 ? (
+                  <Select
+                    value={blokRumah?.toUpperCase() || ''}
+                    onValueChange={(v) => setValue('blok_rumah', v, { shouldValidate: true })}
+                  >
+                    <SelectTrigger className="bg-slate-100 border-slate-300 text-slate-900">
+                      <SelectValue placeholder="Pilih blok" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-white border-slate-200">
+                      {blokList.map((b) => (
+                        <SelectItem key={b} value={b} className="text-slate-900 focus:bg-slate-100">{b}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <Input
+                    {...register('blok_rumah')}
+                    placeholder="Contoh: A / HA"
+                    className="bg-slate-100 border-slate-300 text-slate-900 uppercase"
+                  />
+                )}
                 {errors.blok_rumah && <p className="text-red-600 text-xs">{errors.blok_rumah.message}</p>}
               </div>
               <div className="space-y-2">
@@ -1016,7 +1007,7 @@ function ModalTambahWarga({
                 <Input
                   {...register('no_rumah')}
                   inputMode="numeric"
-                  placeholder={blokRumah ? `1-${BLOK_RUMAH_RANGE[blokRumah.toUpperCase() as BlokRumah]?.max ?? 38}` : '01'}
+                  placeholder="Contoh: 12"
                   className="bg-slate-100 border-slate-300 text-slate-900 placeholder:text-slate-400"
                 />
                 {errors.no_rumah && <p className="text-red-600 text-xs">{errors.no_rumah.message}</p>}

@@ -68,10 +68,17 @@ interface MenuSection {
   roles?: Role[]
 }
 
-const ALL_ROLES: Role[] = ['warga', 'bendahara', 'sekretaris', 'humas', 'ketua_rt', 'ketua_rw', 'security']
-const WARGA_DAN_PENGURUS: Role[] = ['warga', 'bendahara', 'sekretaris', 'humas', 'ketua_rt', 'ketua_rw']
+const ALL_ROLES: Role[] = ['warga', 'bendahara', 'sekretaris', 'humas', 'ketua_rt', 'ketua_rw', 'security', 'super_admin']
+const WARGA_DAN_PENGURUS: Role[] = ['warga', 'bendahara', 'sekretaris', 'humas', 'ketua_rt', 'ketua_rw', 'super_admin']
 
 const MENU_SECTIONS: MenuSection[] = [
+  {
+    title: 'Platform',
+    roles: ['super_admin'],
+    items: [
+      { to: '/super-admin', label: 'Kelola RT & Perumahan', icon: <Shield className="w-4 h-4" /> },
+    ],
+  },
   {
     title: 'Utama',
     items: [
